@@ -174,7 +174,264 @@ document.addEventListener("DOMContentLoaded", () => {
         "&body=" + encodeURIComponent(body);
 
       formNote.textContent = "Votre application mail s'ouvre pour envoyer le message.";
+      showToast("Message prêt à l'envoi", "Validez l'envoi dans votre application mail.", "success");
       contactForm.reset();
+    });
+  }
+
+  // =====================================================
+  // SYSTÈME DE NOTIFICATIONS
+  // Pour publier une annonce : ajoutez un objet en HAUT de la
+  // liste ci-dessous avec un "id" unique (ne jamais réutiliser un id).
+  // =====================================================
+  const notifications = [
+    {
+      id: "n3",
+      title: "Nouvelles plateformes à venir",
+      text: "De nouveaux projets numériques seront bientôt présentés dans la section Plateformes.",
+      date: "2026-11-28",
+      link: "#platforms"
+    },
+    {
+      id: "n2",
+      title: "Parlons de votre projet",
+      text: "Besoin d'un site, d'une application ou d'un conseil digital ? Écrivez-nous.",
+      date: "2026-11-27",
+      link: "#contact"
+    },
+    {
+      id: "n1",
+      title: "Bienvenue chez GLORY TSL GROUP",
+      text: "Découvrez notre groupe, notre vision et nos services.",
+      date: "2026-11-26",
+      link: "#about"
+    }
+  ];
+
+  const READ_KEY = "glory-notif-read";
+  const ASKED_KEY = "glory-notif-browser-shown";
+
+  function storageGet(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+      return value ? JSON.parse(value) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function storageSet(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) { /* stockage indisponible : on continue sans */ }
+  }
+
+  let readIds = storageGet(READ_KEY, []);
+
+  const notifBtn = document.getElementById("notifBtn");
+  const notifPanel = document.getElementById("notifPanel");
+  const notifBadge = document.getElementById("notifBadge");
+  const notifList = document.getElementById("notifList");
+  const notifReadAll = document.getElementById("notifReadAll");
+  const notifPermBtn = document.getElementById("notifPermBtn");
+  const notifPermNote = document.getElementById("notifPermNote");
+  const toastStack = document.getElementById("toastStack");
+
+  function formatDate(iso) {
+    const d = new Date(iso + "T00:00:00");
+    return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  function unreadCount() {
+    return notifications.filter(n => !readIds.includes(n.id)).length;
+  }
+
+  function updateBadge() {
+    const count = unreadCount();
+    notifBadge.textContent = count > 9 ? "9+" : count;
+    notifBadge.hidden = count === 0;
+    notifBtn.setAttribute(
+      "aria-label",
+      count ? `Notifications, ${count} non lue(s)` : "Notifications"
+    );
+  }
+
+  function renderNotifications() {
+    if (!notifications.length) {
+      notifList.innerHTML = '<li class="notif-empty">Aucune notification pour le moment.</li>';
+      updateBadge();
+      return;
+    }
+
+    notifList.innerHTML = notifications.map(n => `
+      <li class="notif-item ${readIds.includes(n.id) ? "" : "unread"}" data-id="${n.id}" data-link="${n.link || ""}" tabindex="0">
+        <h4>${n.title}</h4>
+        <p>${n.text}</p>
+        <time datetime="${n.date}">${formatDate(n.date)}</time>
+      </li>
+    `).join("");
+
+    updateBadge();
+  }
+
+  function markRead(id) {
+    if (!readIds.includes(id)) {
+      readIds.push(id);
+      storageSet(READ_KEY, readIds);
+    }
+  }
+
+  function openPanel() {
+    notifPanel.hidden = false;
+    notifBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closePanel() {
+    notifPanel.hidden = true;
+    notifBtn.setAttribute("aria-expanded", "false");
+  }
+
+  notifBtn.addEventListener("click", event => {
+    event.stopPropagation();
+    notifPanel.hidden ? openPanel() : closePanel();
+  });
+
+  notifPanel.addEventListener("click", event => event.stopPropagation());
+
+  document.addEventListener("click", closePanel);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closePanel();
+  });
+
+  function activateItem(item) {
+    markRead(item.dataset.id);
+    renderNotifications();
+    const link = item.dataset.link;
+    closePanel();
+    if (link) {
+      const target = document.querySelector(link);
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  notifList.addEventListener("click", event => {
+    const item = event.target.closest(".notif-item");
+    if (item) activateItem(item);
+  });
+
+  notifList.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      const item = event.target.closest(".notif-item");
+      if (item) {
+        event.preventDefault();
+        activateItem(item);
+      }
+    }
+  });
+
+  notifReadAll.addEventListener("click", () => {
+    notifications.forEach(n => markRead(n.id));
+    renderNotifications();
+  });
+
+  // TOASTS (messages à l'écran)
+  function showToast(title, text, type) {
+    const toast = document.createElement("div");
+    toast.className = "toast" + (type ? " " + type : "");
+    toast.innerHTML = `
+      <div class="toast-text">
+        <strong></strong>
+        <p></p>
+      </div>
+      <button type="button" class="toast-close" aria-label="Fermer">×</button>
+    `;
+    toast.querySelector("strong").textContent = title;
+    toast.querySelector("p").textContent = text;
+
+    function dismiss() {
+      toast.classList.add("leaving");
+      setTimeout(() => toast.remove(), 300);
+    }
+
+    toast.querySelector(".toast-close").addEventListener("click", dismiss);
+    toastStack.appendChild(toast);
+    setTimeout(dismiss, 6500);
+  }
+
+  // ALERTES DU NAVIGATEUR
+  const browserSupport = "Notification" in window;
+
+  function updatePermUi() {
+    if (!browserSupport) {
+      notifPermBtn.disabled = true;
+      notifPermNote.textContent = "Les alertes ne sont pas disponibles sur ce navigateur.";
+      return;
+    }
+
+    if (Notification.permission === "granted") {
+      notifPermBtn.disabled = true;
+      notifPermBtn.textContent = "Alertes du navigateur activées";
+      notifPermNote.textContent = "Vous serez alerté lors de vos prochaines visites en cas de nouvelle annonce.";
+    } else if (Notification.permission === "denied") {
+      notifPermBtn.disabled = true;
+      notifPermNote.textContent = "Alertes bloquées : autorisez-les dans les réglages du navigateur.";
+    }
+  }
+
+  notifPermBtn.addEventListener("click", async () => {
+    if (!browserSupport) return;
+    try {
+      const result = await Notification.requestPermission();
+      updatePermUi();
+      if (result === "granted") {
+        showToast("Alertes activées", "Vous serez prévenu des nouvelles annonces du groupe.", "success");
+      }
+    } catch (e) {
+      notifPermNote.textContent = "Impossible d'activer les alertes.";
+    }
+  });
+
+  function sendBrowserAlert(latest) {
+    if (!browserSupport || Notification.permission !== "granted") return;
+    const shown = storageGet(ASKED_KEY, []);
+    if (shown.includes(latest.id)) return;
+    try {
+      const alertBox = new Notification("GLORY TSL GROUP : " + latest.title, { body: latest.text });
+      alertBox.onclick = () => { window.focus(); alertBox.close(); };
+      shown.push(latest.id);
+      storageSet(ASKED_KEY, shown);
+    } catch (e) { /* ignoré */ }
+  }
+
+  renderNotifications();
+  updatePermUi();
+
+  // À l'arrivée : toast + cloche animée + alerte navigateur pour la plus récente non lue
+  const firstUnread = notifications.find(n => !readIds.includes(n.id));
+  if (firstUnread) {
+    setTimeout(() => {
+      showToast(firstUnread.title, firstUnread.text);
+      notifBtn.classList.add("ring");
+      sendBrowserAlert(firstUnread);
+    }, 2500);
+  }
+
+  // NEWSLETTER
+  const subscribeForm = document.getElementById("subscribeForm");
+
+  if (subscribeForm) {
+    subscribeForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const email = document.getElementById("subEmail").value.trim();
+
+      window.location.href =
+        "mailto:luniaiatslgroupe@gmail.com?subject=" +
+        encodeURIComponent("Inscription aux actualités GLORY TSL GROUP") +
+        "&body=" +
+        encodeURIComponent("Bonjour, merci de m'ajouter à la liste d'information.\nMon adresse : " + email);
+
+      showToast("Merci !", "Votre application mail s'ouvre pour confirmer votre inscription.", "success");
+      subscribeForm.reset();
     });
   }
 
