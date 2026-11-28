@@ -1,0 +1,23 @@
+[
+  {
+    "id": "n3",
+    "title": "Nouvelles plateformes à venir",
+    "text": "De nouveaux projets numériques seront bientôt présentés dans la section Plateformes.",
+    "date": "2026-11-28",
+    "link": "#platforms"
+  },
+  {
+    "id": "n2",
+    "title": "Parlons de votre projet",
+    "text": "Besoin d'un site, d'une application ou d'un conseil digital ? Écrivez-nous.",
+    "date": "2026-11-27",
+    "link": "#contact"
+  },
+  {
+    "id": "n1",
+    "title": "Bienvenue chez GLORY TSL GROUP",
+    "text": "Découvrez notre groupe, notre vision et nos services.",
+    "date": "2026-11-26",
+    "link": "#about"
+  }
+]

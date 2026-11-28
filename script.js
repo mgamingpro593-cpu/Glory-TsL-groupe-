@@ -181,10 +181,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // =====================================================
   // SYSTÈME DE NOTIFICATIONS
-  // Pour publier une annonce : ajoutez un objet en HAUT de la
-  // liste ci-dessous avec un "id" unique (ne jamais réutiliser un id).
+  // Pour publier une annonce : ajoutez un objet en HAUT de
+  // updates.json avec un "id" unique (ne jamais réutiliser un id).
+  // La liste ci-dessous sert de secours si updates.json est illisible.
   // =====================================================
-  const notifications = [
+  let notifications = [
     {
       id: "n3",
       title: "Nouvelles plateformes à venir",
@@ -391,14 +392,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  function sendBrowserAlert(latest) {
+  // Message professionnel envoyé à chaque nouveauté
+  function buildAlertMessage(n) {
+    return {
+      title: "Nouveauté sur GLORY TSL GROUP",
+      body: "Bonjour, une nouveauté vient d'apparaître : " + n.title +
+            ". Découvrez-la dès maintenant sur notre site."
+    };
+  }
+
+  let swRegistration = null;
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js")
+      .then(reg => { swRegistration = reg; })
+      .catch(() => { /* service worker indisponible : on utilise Notification */ });
+  }
+
+  async function sendBrowserAlert(item) {
     if (!browserSupport || Notification.permission !== "granted") return;
+
     const shown = storageGet(ASKED_KEY, []);
-    if (shown.includes(latest.id)) return;
+    if (shown.includes(item.id)) return;
+
+    const message = buildAlertMessage(item);
+    const url = location.pathname + (item.link || "");
+
     try {
-      const alertBox = new Notification("GLORY TSL GROUP : " + latest.title, { body: latest.text });
-      alertBox.onclick = () => { window.focus(); alertBox.close(); };
-      shown.push(latest.id);
+      if (swRegistration && swRegistration.showNotification) {
+        await swRegistration.showNotification(message.title, {
+          body: message.body,
+          icon: document.querySelector(".logo-img")?.src,
+          tag: item.id,
+          data: { url }
+        });
+      } else {
+        const box = new Notification(message.title, { body: message.body, tag: item.id });
+        box.onclick = () => { window.focus(); box.close(); };
+      }
+      shown.push(item.id);
       storageSet(ASKED_KEY, shown);
     } catch (e) { /* ignoré */ }
   }
@@ -406,15 +438,59 @@ document.addEventListener("DOMContentLoaded", () => {
   renderNotifications();
   updatePermUi();
 
-  // À l'arrivée : toast + cloche animée + alerte navigateur pour la plus récente non lue
-  const firstUnread = notifications.find(n => !readIds.includes(n.id));
-  if (firstUnread) {
-    setTimeout(() => {
-      showToast(firstUnread.title, firstUnread.text);
-      notifBtn.classList.add("ring");
-      sendBrowserAlert(firstUnread);
-    }, 2500);
+  // Lecture de updates.json (sans cache) pour détecter les mises à jour
+  async function fetchUpdates() {
+    try {
+      const response = await fetch("updates.json?t=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) return null;
+      const data = await response.json();
+      const list = Array.isArray(data) ? data : data.updates;
+      return Array.isArray(list) ? list : null;
+    } catch (e) {
+      return null;
+    }
   }
+
+  const knownIds = new Set();
+
+  function announce(item) {
+    const message = buildAlertMessage(item);
+    showToast(message.title, message.body);
+    notifBtn.classList.remove("ring");
+    void notifBtn.offsetWidth;
+    notifBtn.classList.add("ring");
+    sendBrowserAlert(item);
+  }
+
+  async function startNotifications() {
+    const remote = await fetchUpdates();
+    if (remote) {
+      notifications = remote;
+      renderNotifications();
+    }
+
+    notifications.forEach(n => knownIds.add(n.id));
+
+    // À l'arrivée : la plus récente annonce non lue
+    const firstUnread = notifications.find(n => !readIds.includes(n.id));
+    if (firstUnread) setTimeout(() => announce(firstUnread), 2500);
+
+    // Pendant que le site est ouvert : vérification toutes les 60 secondes
+    setInterval(async () => {
+      const latest = await fetchUpdates();
+      if (!latest) return;
+
+      const fresh = latest.filter(n => !knownIds.has(n.id));
+      if (!fresh.length) return;
+
+      notifications = latest;
+      latest.forEach(n => knownIds.add(n.id));
+      renderNotifications();
+      announce(fresh[0]);
+    }, 60000);
+  }
+
+  startNotifications();
 
   // NEWSLETTER
   const subscribeForm = document.getElementById("subscribeForm");

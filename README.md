@@ -16,6 +16,8 @@ glory-tsl-group/
 ├── style.css
 ├── script.js
 ├── README.md
+├── updates.json   (annonces et nouveautés)
+├── sw.js          (affichage des notifications)
 └── assets/
     └── glory-tsl-logo.jpg (secours si le lien de la photo ne charge pas)
 
@@ -56,3 +58,11 @@ Building the Future, One Platform at a Time.
 ## Contact
 
 luniaiatslgroupe@gmail.com
+
+## Notifications
+
+Pour annoncer une nouveauté : ajoutez un bloc en haut de `updates.json`
+avec un `id` unique, puis remettez le site en ligne. Les visiteurs ayant
+activé les alertes reçoivent : "Bonjour, une nouveauté vient d'apparaître : ...".
+
+Remarque : les notifications nécessitent un site en https (ou localhost).
