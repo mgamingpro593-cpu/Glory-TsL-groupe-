@@ -141,6 +141,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderPlatforms();
 
+  // FAQ : une seule question ouverte à la fois
+  const faqItems = document.querySelectorAll(".faq-list details");
+  faqItems.forEach(item => {
+    item.addEventListener("toggle", () => {
+      if (item.open) {
+        faqItems.forEach(other => {
+          if (other !== item) other.open = false;
+        });
+      }
+    });
+  });
+
+  // FORMULAIRE DE CONTACT (ouvre le client mail)
+  const contactForm = document.getElementById("contactForm");
+  const formNote = document.getElementById("formNote");
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = document.getElementById("cName").value.trim();
+      const email = document.getElementById("cEmail").value.trim();
+      const subject = document.getElementById("cSubject").value.trim();
+      const message = document.getElementById("cMessage").value.trim();
+
+      const body = `Nom : ${name}\nE-mail : ${email}\n\n${message}`;
+
+      window.location.href =
+        "mailto:luniaiatslgroupe@gmail.com?subject=" +
+        encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+      formNote.textContent = "Votre application mail s'ouvre pour envoyer le message.";
+      contactForm.reset();
+    });
+  }
+
   // CURRENT YEAR
   document.getElementById("year").textContent =
     new Date().getFullYear();

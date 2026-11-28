@@ -17,8 +17,7 @@ glory-tsl-group/
 ├── script.js
 ├── README.md
 └── assets/
-    ├── glory-tsl-logo.png
-    └── glory-photo.jpg   (optionnel : secours de la photo flottante)
+    └── glory-tsl-logo.jpg (secours si le lien de la photo ne charge pas)
 
 ## Features
 
@@ -30,8 +29,7 @@ glory-tsl-group/
 - Platform portfolio
 - Scroll progress indicator
 - Back to top button
-- Scrolling marquee and animated counters
-- Floating photo showcase (levitation effect)
+- Floating photo (hero and About section)
 - Services and method sections
 - FAQ accordion
 - Contact form (opens the mail client)
@@ -54,3 +52,7 @@ inside script.js.
 GLORY TSL GROUP
 
 Building the Future, One Platform at a Time.
+
+## Contact
+
+luniaiatslgroupe@gmail.com
