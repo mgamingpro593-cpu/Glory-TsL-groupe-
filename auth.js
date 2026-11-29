@@ -36,6 +36,13 @@ let currentUser = null;
 let profile = {};     // { displayName, photoData }
 let pendingPhoto = null;
 
+function missingConfig() {
+  const missing = [];
+  if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("COLLER")) missing.push("apiKey");
+  if (!firebaseConfig.appId || firebaseConfig.appId.startsWith("COLLER")) missing.push("appId");
+  return missing;
+}
+
 function isConfigured() {
   return firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("COLLER") &&
          firebaseConfig.appId && !firebaseConfig.appId.startsWith("COLLER");
@@ -84,7 +91,7 @@ function openAuth() {
   setStatus(authStatus, "");
   if (!isConfigured()) {
     setStatus(authStatus,
-      "La connexion n'est pas encore configurée : renseignez firebase-config.js (voir le README).",
+      "Configuration incomplète dans firebase-config.js : il manque " + missingConfig().join(" et ") + ". Si vous l'avez déjà renseigné, remettez le fichier en ligne et actualisez la page (Ctrl+F5).",
       "error");
   } else if (location.protocol === "file:") {
     setStatus(authStatus,
