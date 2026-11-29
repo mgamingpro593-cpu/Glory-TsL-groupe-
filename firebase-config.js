@@ -10,7 +10,7 @@ export const firebaseConfig = {
   authDomain: "project-386284505924.firebaseapp.com", // à vérifier dans la console
   projectId: "project-386284505924",                  // à vérifier dans la console
   messagingSenderId: "386284505924",
-  appId: "COLLER_ICI_LAPP_ID_WEB"
+  appId: "1:386284505924:web:00ebb826dc8fc60d252511"
 };
 
 // ID client OAuth Google (type "Application Web"), déjà associé au
