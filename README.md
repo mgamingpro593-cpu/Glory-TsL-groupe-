@@ -104,3 +104,22 @@ voir les membres, gérer les bugs signalés.
 3. Firestore Database : créer la base, puis onglet Règles : coller le contenu de
    `firestore.rules` et publier. Sans ces règles, l'espace admin ne fonctionne pas
    et la base n'est pas protégée.
+
+## Langues (FR / EN / Lingála / Kiswahili)
+
+`i18n.js` ajoute le sélecteur de langue dans la barre du haut (toutes les pages). Le texte
+français des pages sert de clé : pour traduire ou corriger, modifiez le tableau `ROWS`
+(une ligne = français, anglais, lingála, kiswahili ; `null` = on garde le français).
+Les pages juridiques restent en français (elles font foi) avec une note dans la langue choisie.
+Faites relire les traductions lingála et kiswahili par un locuteur natif avant de les annoncer.
+
+## Offres, devis, commandes, WhatsApp
+
+- `services-config.js` : liste des offres. Renseignez `price` et `delay` de chaque offre
+  (identiques à `tarifs.html`). Tant qu'ils sont vides, le site affiche « Prix communiqué sur devis ».
+  Renseignez aussi `WHATSAPP_NUMBER` (format international sans +, ex. `243812345678`) :
+  le bouton WhatsApp apparaît alors en bas à droite.
+- `orders.js` : grille des offres, formulaire de devis / commande (connexion requise),
+  suivi côté client (profil > Mes commandes), gestion côté administrateur
+  (profil > Panneau administrateur > Commandes : statut et note pour le client).
+- Republiez `firestore.rules` dans la console Firebase (nouvelle règle `orders`).

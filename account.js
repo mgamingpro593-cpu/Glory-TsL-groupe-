@@ -17,7 +17,8 @@ function toDate(value) {
 }
 
 function formatDate(value) {
-  return toDate(value).toLocaleString("fr-FR", {
+  const l = (window.gloryI18n && window.gloryI18n.lang()) || "fr";
+  return toDate(value).toLocaleString(l === "en" ? "en-GB" : l === "sw" ? "sw" : "fr-FR", {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
   });
 }

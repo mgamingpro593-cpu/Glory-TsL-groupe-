@@ -24,6 +24,7 @@ const authStatus = $("authStatus");
 const profileForm = $("profileForm");
 const profileName = $("profileName");
 const profileEmail = $("profileEmail");
+const roleLine = $("roleLine");
 const profileNationality = $("profileNationality");
 const profileCity = $("profileCity");
 const profileJob = $("profileJob");
@@ -227,6 +228,12 @@ function fillProfileForm() {
   pendingPhoto = null;
   profileName.value = currentName();
   profileEmail.value = currentUser.email || "";
+  if (roleLine) {
+    const admin = isAdminUser(currentUser);
+    const wantsAdmin = (currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    roleLine.textContent = admin ? "Rôle : administrateur"
+      : (wantsAdmin && !currentUser.emailVerified ? "Rôle : membre (adresse non vérifiée)" : "Rôle : membre");
+  }
   profileNationality.value = profile.nationality || "";
   profileCity.value = profile.city || "";
   profileJob.value = profile.job || "";

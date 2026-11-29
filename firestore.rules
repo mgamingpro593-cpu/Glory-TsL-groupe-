@@ -51,5 +51,22 @@ service cloud.firestore {
         && request.resource.data.description.size() <= 1500;
       allow read, update, delete: if isAdmin();
     }
+
+    // Commandes et demandes de devis : le client crée et lit les siennes, l'admin gère
+    match /orders/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'serviceId', 'serviceName', 'type', 'details',
+          'budget', 'phone', 'payment', 'status', 'adminNote', 'createdAt'])
+        && request.resource.data.type in ['devis', 'commande']
+        && request.resource.data.status == 'nouveau'
+        && request.resource.data.adminNote == ''
+        && request.resource.data.details.size() <= 1500
+        && request.resource.data.budget.size() <= 60
+        && request.resource.data.phone.size() <= 20;
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
   }
 }
