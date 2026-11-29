@@ -111,6 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
     {
       icon: GAMEPAD_ICON,
       name: "GLORY GAMERS",
+      image: "https://i.ibb.co/bgDrxHvB/images-1.jpg",
       category: "Plateforme de jeux",
       description:
         "GLORY GAMERS est une plateforme de téléchargement de jeux. " +
@@ -178,7 +179,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <article class="platform-card${hasMedia ? " has-media" : ""}">
           <div class="platform-body">
-            <div class="platform-icon">${platform.icon}</div>
+            <div class="platform-icon${platform.image ? " has-image" : ""}">${
+              platform.image
+                ? `<img src="${platform.image}" alt="Logo ${platform.name}" onerror="this.onerror=null;this.parentNode.innerHTML=decodeURIComponent('${encodeURIComponent(platform.icon)}');">`
+                : platform.icon
+            }</div>
             ${platform.category ? `<span class="platform-category">${platform.category}</span>` : ""}
             <h3>${platform.name}</h3>
             <p>${platform.description}</p>
