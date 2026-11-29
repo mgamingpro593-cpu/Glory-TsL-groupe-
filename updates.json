@@ -1,5 +1,13 @@
 [
   {
+    "id": "n6",
+    "title": "Espace membre activé",
+    "text": "Retrouvez ici les annonces réservées aux membres de GLORY TSL GROUP.",
+    "date": "2026-11-29",
+    "link": "#member",
+    "membersOnly": true
+  },
+  {
     "id": "n5",
     "title": "Tarifs, paiement et conditions publiés",
     "text": "Consultez nos tarifs, modalités de paiement, conditions de prestation et notre politique de confidentialité.",

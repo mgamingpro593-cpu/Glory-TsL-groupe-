@@ -34,6 +34,11 @@
   </nav>
 
   <div class="nav-actions">
+    <button id="accountBtn" class="account-btn" aria-label="Se connecter" aria-haspopup="dialog">
+      <span class="account-avatar" id="accountAvatar" hidden></span>
+      <svg class="account-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span class="account-label" id="accountLabel">Connexion</span>
+    </button>
     <div class="notif-wrap">
       <button id="notifBtn" class="theme-toggle notif-btn" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8z"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>
@@ -275,6 +280,18 @@
     </div>
   </section>
 
+  <!-- ESPACE MEMBRE -->
+  <section class="member section-slim" id="member">
+    <div class="member-card reveal">
+      <div>
+        <div class="section-label">Espace membre</div>
+        <h3 id="memberTitle">Créez votre espace membre</h3>
+        <p id="memberText">Connectez-vous gratuitement avec Google ou par e-mail pour personnaliser votre profil et accéder aux fonctionnalités réservées aux membres.</p>
+      </div>
+      <button type="button" class="primary-btn" id="memberBtn" data-open-auth>Se connecter</button>
+    </div>
+  </section>
+
   <!-- TRANSPARENCE -->
   <section class="transparency section" id="transparency">
     <div class="section-label reveal">Transparence</div>
@@ -422,10 +439,68 @@
   </div>
 </footer>
 
+<!-- CONNEXION -->
+<div class="modal" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-box">
+    <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
+    <h3 id="authTitle">Connexion</h3>
+    <p class="modal-sub">Accédez à votre espace membre GLORY TSL GROUP.</p>
+
+    <button type="button" class="google-btn" id="googleBtn"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continuer avec Google</span></button>
+
+    <div class="modal-or"><span>ou</span></div>
+
+    <form id="emailLinkForm">
+      <label for="authEmail" class="modal-label">Recevoir un lien de connexion par e-mail</label>
+      <input type="email" id="authEmail" placeholder="Votre adresse e-mail" autocomplete="email" required>
+      <button type="submit" class="primary-btn">Envoyer le lien</button>
+    </form>
+
+    <p class="modal-status" id="authStatus" role="status"></p>
+    <small class="modal-legal">En vous connectant, vous acceptez la <a href="confidentialite.html">Politique de confidentialité</a>.</small>
+  </div>
+</div>
+
+<!-- PROFIL -->
+<div class="modal" id="profileModal" hidden role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="modal-box">
+    <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
+    <h3 id="profileTitle">Mon profil</h3>
+
+    <form id="profileForm">
+      <div class="profile-photo">
+        <span class="profile-avatar" id="profileAvatar"></span>
+        <label class="photo-btn">
+          Changer la photo
+          <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+        </label>
+      </div>
+
+      <label for="profileName" class="modal-label">Nom affiché</label>
+      <input type="text" id="profileName" maxlength="60" autocomplete="name" required>
+
+      <label for="profileEmail" class="modal-label">E-mail</label>
+      <input type="email" id="profileEmail" readonly>
+
+      <button type="submit" class="primary-btn">Enregistrer</button>
+    </form>
+
+    <ul class="member-perks">
+      <li>Annonces réservées aux membres dans la cloche</li>
+      <li>Formulaire de contact pré-rempli</li>
+      <li>Nom et photo personnalisables</li>
+    </ul>
+
+    <p class="modal-status" id="profileStatus" role="status"></p>
+    <button type="button" class="logout-btn" id="logoutBtn">Se déconnecter</button>
+  </div>
+</div>
+
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
 <button class="back-top" id="backTop" aria-label="Retour en haut">↑</button>
 
 <script src="script.js"></script>
+<script type="module" src="auth.js"></script>
 </body>
 </html>
