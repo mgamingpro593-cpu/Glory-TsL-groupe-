@@ -247,6 +247,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // =====================================================
   let notifications = [
     {
+      id: "n5",
+      title: "Tarifs, paiement et conditions publiés",
+      text: "Consultez nos tarifs, modalités de paiement, conditions de prestation et notre politique de confidentialité.",
+      date: "2026-11-29",
+      link: "tarifs.html"
+    },
+    {
       id: "n4",
       title: "GLORY GAMERS rejoint l'écosystème",
       text: "Notre plateforme de téléchargement de jeux est désormais disponible. Découvrez le catalogue et rejoignez le canal WhatsApp.",
@@ -377,8 +384,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const link = item.dataset.link;
     closePanel();
     if (link) {
-      const target = document.querySelector(link);
-      if (target) target.scrollIntoView({ behavior: "smooth" });
+      if (link.startsWith("#")) {
+        const target = document.querySelector(link);
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      } else {
+        window.location.href = link;
+      }
     }
   }
 
@@ -483,7 +494,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (shown.includes(item.id)) return;
 
     const message = buildAlertMessage(item);
-    const url = location.pathname + (item.link || "");
+    const url = (item.link && !item.link.startsWith("#")) ? item.link : location.pathname + (item.link || "");
 
     try {
       if (swRegistration && swRegistration.showNotification) {

@@ -66,3 +66,22 @@ avec un `id` unique, puis remettez le site en ligne. Les visiteurs ayant
 activé les alertes reçoivent : "Bonjour, une nouveauté vient d'apparaître : ...".
 
 Remarque : les notifications nécessitent un site en https (ou localhost).
+
+## Pages d'informations légales
+
+- `cgp.html` : conditions générales de prestation
+- `tarifs.html` : tarifs
+- `paiement.html` : modalités de paiement
+- `confidentialite.html` : politique de confidentialité
+- `droits-auteur.html` : droits d'auteur
+- `mentions-legales.html` : mentions légales
+- `legal.js` : script commun de ces pages
+
+### À faire avant publication
+
+Les zones surlignées en jaune **[À COMPLÉTER : ...]** doivent être remplacées
+par vos informations officielles : prix, numéros de paiement mobile,
+RCCM, Id. Nat., NIF, adresse, hébergeur, délais, conditions de remboursement,
+durées de conservation, autorité de protection des données, juridiction.
+Pour retrouver ce qui reste à remplir, cherchez « À COMPLÉTER » dans les fichiers.
+Faites relire ces documents par un juriste en RDC avant mise en ligne.
