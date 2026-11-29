@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Administrateur : adresse vérifiée uniquement
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'luniaiatslgroupe@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function signedIn() { return request.auth != null; }
+
+    // Fiches membres : chacun lit et modifie la sienne, l'admin lit tout
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'photoData', 'bio', 'nationality', 'city', 'job',
+          'whatsapp', 'email', 'updatedAt', 'lastLogin'])
+        && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+        && (!('displayName' in request.resource.data) || request.resource.data.displayName.size() <= 60)
+        && (!('bio' in request.resource.data) || request.resource.data.bio.size() <= 300)
+        && (!('nationality' in request.resource.data) || request.resource.data.nationality.size() <= 60)
+        && (!('city' in request.resource.data) || request.resource.data.city.size() <= 60)
+        && (!('job' in request.resource.data) || request.resource.data.job.size() <= 60)
+        && (!('whatsapp' in request.resource.data) || request.resource.data.whatsapp.size() <= 20)
+        && (!('photoData' in request.resource.data) || request.resource.data.photoData.size() <= 60000);
+      allow delete: if isAdmin();
+    }
+
+    // Messages de l'administrateur vers un membre (to = uid) ou tous (to = 'all')
+    match /messages/{id} {
+      allow read: if signedIn()
+        && (resource.data.to == request.auth.uid || resource.data.to == 'all' || isAdmin());
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['to', 'toName', 'title', 'text', 'from', 'createdAt'])
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.text.size() <= 1000;
+      allow update, delete: if isAdmin();
+    }
+
+    // Signalements de bugs : un membre connecté crée, seul l'admin lit et gère
+    match /bugReports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'title', 'description', 'page', 'userAgent', 'status', 'createdAt'])
+        && request.resource.data.status == 'nouveau'
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.description.size() <= 1500;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

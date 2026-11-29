@@ -18,6 +18,7 @@ glory-tsl-group/
 ├── README.md
 ├── updates.json   (annonces et nouveautés)
 ├── sw.js          (affichage des notifications)
+├── auth.js / account.js / firebase-config.js / firestore.rules (espace membre)
 └── assets/
     └── glory-tsl-logo.jpg (secours si le lien de la photo ne charge pas)
 
@@ -86,34 +87,20 @@ durées de conservation, autorité de protection des données, juridiction.
 Pour retrouver ce qui reste à remplir, cherchez « À COMPLÉTER » dans les fichiers.
 Faites relire ces documents par un juriste en RDC avant mise en ligne.
 
-## Connexion (Google + lien par e-mail) et profil
+## Espace membre (connexion, profil, messages, admin)
 
-Fichiers : `auth.js`, `firebase-config.js`.
+Fichiers : `auth.js` (connexion + profil), `account.js` (messages reçus,
+signalement de bug, panneau administrateur), `firebase-config.js`, `firestore.rules`.
+Le site doit être servi en https (Vercel) : les modules ES ne marchent pas en `file://`.
 
-1. Console Firebase > Paramètres du projet > Vos applications : ajoutez (ou ouvrez)
-   l'application **Web** et copiez `apiKey` et `appId` dans `firebase-config.js`.
-   Vérifiez aussi `authDomain` et `projectId`.
-2. Authentication > Méthode de connexion : activez **Google** (client Web
-   `386284505924-vga8cj7bt4n7kp7a5429mprq5m9f7gdf.apps.googleusercontent.com`)
-   et **Lien envoyé par e-mail (sans mot de passe)**.
-3. Authentication > Paramètres > **Domaines autorisés** : ajoutez le domaine
-   où le site est publié. La connexion ne fonctionne pas depuis un fichier local.
-4. Firestore Database : créez la base, puis ces règles (chaque membre ne lit et
-   n'écrit que son propre profil) :
+Profil : nom, photo, nationalité, ville/pays, profession, WhatsApp, bio.
+Administrateur : `luniaiatslgroupe@gmail.com` (adresse vérifiée). Il voit le bouton
+« Panneau administrateur » dans son profil : envoyer un message à un membre ou à tous,
+voir les membres, gérer les bugs signalés.
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-  }
-}
-```
-
-Les extraits Kotlin (Android) ne servent que pour une application Android ;
-le site utilise leur équivalent web (`sendSignInLinkToEmail`, Google Sign-In).
-
-Annonces réservées aux membres : ajoutez `"membersOnly": true` à une annonce
-de `updates.json`.
+### Mise en route Firebase (à faire une fois)
+1. Authentication > Paramètres > Domaines autorisés : ajouter `glory-tsl-groupe.vercel.app`.
+2. Authentication > Méthode de connexion : activer Google et « Lien envoyé par e-mail ».
+3. Firestore Database : créer la base, puis onglet Règles : coller le contenu de
+   `firestore.rules` et publier. Sans ces règles, l'espace admin ne fonctionne pas
+   et la base n'est pas protégée.

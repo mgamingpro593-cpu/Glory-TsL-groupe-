@@ -247,14 +247,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // =====================================================
   let notifications = [
     {
-      id: "n6",
-      title: "Espace membre activé",
-      text: "Retrouvez ici les annonces réservées aux membres de GLORY TSL GROUP.",
-      date: "2026-11-29",
-      link: "#member",
-      membersOnly: true
-    },
-    {
       id: "n5",
       title: "Tarifs, paiement et conditions publiés",
       text: "Consultez nos tarifs, modalités de paiement, conditions de prestation et notre politique de confidentialité.",
@@ -325,16 +317,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   }
 
-  function isMember() {
-    return !!window.gloryUser;
-  }
-
-  function visibleNotifications() {
-    return notifications.filter(n => !n.membersOnly || isMember());
-  }
-
   function unreadCount() {
-    return visibleNotifications().filter(n => !readIds.includes(n.id)).length;
+    return notifications.filter(n => !readIds.includes(n.id)).length;
   }
 
   function updateBadge() {
@@ -348,25 +332,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderNotifications() {
-    const visible = visibleNotifications();
-    const hasLocked = !isMember() && notifications.some(n => n.membersOnly);
-    const lockedItem = hasLocked
-      ? `<li class="notif-lock" data-open-auth tabindex="0">Des annonces sont réservées aux membres. <strong>Connectez-vous</strong> pour les voir.</li>`
-      : "";
-
-    if (!visible.length && !hasLocked) {
+    if (!notifications.length) {
       notifList.innerHTML = '<li class="notif-empty">Aucune notification pour le moment.</li>';
       updateBadge();
       return;
     }
 
-    notifList.innerHTML = visible.map(n => `
+    notifList.innerHTML = notifications.map(n => `
       <li class="notif-item ${readIds.includes(n.id) ? "" : "unread"}" data-id="${n.id}" data-link="${n.link || ""}" tabindex="0">
         <h4>${n.title}</h4>
         <p>${n.text}</p>
         <time datetime="${n.date}">${formatDate(n.date)}</time>
       </li>
-    `).join("") + lockedItem;
+    `).join("");
 
     updateBadge();
   }
@@ -416,11 +394,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   notifList.addEventListener("click", event => {
-    if (event.target.closest(".notif-lock")) {
-      closePanel();
-      window.dispatchEvent(new CustomEvent("glory-open-auth"));
-      return;
-    }
     const item = event.target.closest(".notif-item");
     if (item) activateItem(item);
   });
@@ -436,7 +409,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   notifReadAll.addEventListener("click", () => {
-    visibleNotifications().forEach(n => markRead(n.id));
+    notifications.forEach(n => markRead(n.id));
     renderNotifications();
   });
 
@@ -463,6 +436,12 @@ document.addEventListener("DOMContentLoaded", () => {
     toastStack.appendChild(toast);
     setTimeout(dismiss, 6500);
   }
+
+  // Toasts émis par auth.js et account.js
+  window.addEventListener("glory-toast", event => {
+    const d = event.detail || {};
+    showToast(d.title || "", d.text || "", d.type);
+  });
 
   // ALERTES DU NAVIGATEUR
   const browserSupport = "Notification" in window;
@@ -577,7 +556,7 @@ document.addEventListener("DOMContentLoaded", () => {
     notifications.forEach(n => knownIds.add(n.id));
 
     // À l'arrivée : la plus récente annonce non lue
-    const firstUnread = visibleNotifications().find(n => !readIds.includes(n.id));
+    const firstUnread = notifications.find(n => !readIds.includes(n.id));
     if (firstUnread) setTimeout(() => announce(firstUnread), 2500);
 
     // Pendant que le site est ouvert : vérification toutes les 60 secondes
@@ -585,7 +564,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const latest = await fetchUpdates();
       if (!latest) return;
 
-      const fresh = latest.filter(n => !knownIds.has(n.id) && (!n.membersOnly || isMember()));
+      const fresh = latest.filter(n => !knownIds.has(n.id));
       if (!fresh.length) return;
 
       notifications = latest;
@@ -596,13 +575,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   startNotifications();
-
-  // Connexion / déconnexion : mise à jour de la liste et messages venant de auth.js
-  window.addEventListener("glory-auth", () => renderNotifications());
-  window.addEventListener("glory-toast", event => {
-    const d = event.detail || {};
-    showToast(d.title || "", d.text || "", d.type);
-  });
 
   // NEWSLETTER
   const subscribeForm = document.getElementById("subscribeForm");

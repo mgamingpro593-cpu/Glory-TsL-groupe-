@@ -34,17 +34,17 @@
   </nav>
 
   <div class="nav-actions">
-    <button id="accountBtn" class="account-btn" aria-label="Se connecter" aria-haspopup="dialog">
-      <span class="account-avatar" id="accountAvatar" hidden></span>
-      <svg class="account-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-      <span class="account-label" id="accountLabel">Connexion</span>
-    </button>
     <div class="notif-wrap">
       <button id="notifBtn" class="theme-toggle notif-btn" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8z"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>
         <span class="notif-badge" id="notifBadge" hidden>0</span>
       </button>
     </div>
+    <button id="accountBtn" class="account-btn" type="button" aria-label="Se connecter">
+      <span class="account-avatar" id="accountAvatar" hidden></span>
+      <span id="accountLabel">Connexion</span>
+      <span class="account-dot" id="accountDot" hidden></span>
+    </button>
     <button id="themeToggle" class="theme-toggle" aria-label="Changer de thème">🌙</button>
     <a href="#contact" class="nav-cta">Nous contacter</a>
     <button class="menu-btn" id="menuBtn" aria-label="Ouvrir le menu">☰</button>
@@ -280,18 +280,6 @@
     </div>
   </section>
 
-  <!-- ESPACE MEMBRE -->
-  <section class="member section-slim" id="member">
-    <div class="member-card reveal">
-      <div>
-        <div class="section-label">Espace membre</div>
-        <h3 id="memberTitle">Créez votre espace membre</h3>
-        <p id="memberText">Connectez-vous gratuitement avec Google ou par e-mail pour personnaliser votre profil et accéder aux fonctionnalités réservées aux membres.</p>
-      </div>
-      <button type="button" class="primary-btn" id="memberBtn" data-open-auth>Se connecter</button>
-    </div>
-  </section>
-
   <!-- TRANSPARENCE -->
   <section class="transparency section" id="transparency">
     <div class="section-label reveal">Transparence</div>
@@ -347,6 +335,17 @@
         <summary>Où voir vos plateformes ?</summary>
         <p>Dans la section « Nos plateformes », qui s'enrichit au fil des lancements.</p>
       </details>
+    </div>
+  </section>
+
+  <!-- ESPACE MEMBRE -->
+  <section class="member section" id="member">
+    <div class="member-card reveal">
+      <div>
+        <h3 id="memberTitle">Créez votre espace membre</h3>
+        <p id="memberText">Connectez-vous gratuitement avec Google ou par e-mail pour personnaliser votre profil, recevoir les messages du groupe et signaler un bug.</p>
+      </div>
+      <button type="button" class="primary-btn" id="memberBtn">Se connecter</button>
     </div>
   </section>
 
@@ -439,60 +438,124 @@
   </div>
 </footer>
 
-<!-- CONNEXION -->
-<div class="modal" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <div class="modal-box">
+<!-- FENÊTRES : CONNEXION, PROFIL, MESSAGES, BUG, ADMIN -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
     <h3 id="authTitle">Connexion</h3>
     <p class="modal-sub">Accédez à votre espace membre GLORY TSL GROUP.</p>
-
-    <button type="button" class="google-btn" id="googleBtn"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continuer avec Google</span></button>
-
+    <button type="button" id="googleBtn" class="google-btn">Continuer avec Google</button>
     <div class="modal-or"><span>ou</span></div>
-
-    <form id="emailLinkForm">
-      <label for="authEmail" class="modal-label">Recevoir un lien de connexion par e-mail</label>
+    <form id="emailLinkForm" class="modal-form">
       <input type="email" id="authEmail" placeholder="Votre adresse e-mail" autocomplete="email" required>
-      <button type="submit" class="primary-btn">Envoyer le lien</button>
+      <button type="submit" class="primary-btn">Recevoir un lien de connexion</button>
     </form>
-
     <p class="modal-status" id="authStatus" role="status"></p>
-    <small class="modal-legal">En vous connectant, vous acceptez la <a href="confidentialite.html">Politique de confidentialité</a>.</small>
   </div>
 </div>
 
-<!-- PROFIL -->
-<div class="modal" id="profileModal" hidden role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-  <div class="modal-box">
+<div class="modal" id="profileModal" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
     <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
     <h3 id="profileTitle">Mon profil</h3>
-
-    <form id="profileForm">
-      <div class="profile-photo">
-        <span class="profile-avatar" id="profileAvatar"></span>
-        <label class="photo-btn">
-          Changer la photo
-          <input type="file" id="profilePhotoInput" accept="image/*" hidden>
-        </label>
+    <form id="profileForm" class="modal-form">
+      <label class="avatar-edit">
+        <span class="avatar big" id="profileAvatar"></span>
+        <span class="avatar-hint">Changer la photo</span>
+        <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+      </label>
+      <label class="field"><span>Nom affiché</span>
+        <input type="text" id="profileName" maxlength="60" autocomplete="name" required></label>
+      <label class="field"><span>E-mail</span>
+        <input type="email" id="profileEmail" readonly></label>
+      <div class="field-row">
+        <label class="field"><span>Nationalité</span>
+          <input type="text" id="profileNationality" maxlength="60" list="nationalityList" placeholder="Ex. Congolaise (RDC)"></label>
+        <label class="field"><span>Ville / pays de résidence</span>
+          <input type="text" id="profileCity" maxlength="60" autocomplete="address-level2" placeholder="Ex. Kinshasa"></label>
       </div>
-
-      <label for="profileName" class="modal-label">Nom affiché</label>
-      <input type="text" id="profileName" maxlength="60" autocomplete="name" required>
-
-      <label for="profileEmail" class="modal-label">E-mail</label>
-      <input type="email" id="profileEmail" readonly>
-
+      <div class="field-row">
+        <label class="field"><span>Profession</span>
+          <input type="text" id="profileJob" maxlength="60" placeholder="Ex. Étudiant, commerçant…"></label>
+        <label class="field"><span>WhatsApp (facultatif)</span>
+          <input type="tel" id="profileWhatsapp" maxlength="20" autocomplete="tel" placeholder="+243 …"></label>
+      </div>
+      <label class="field"><span>Bio <small id="profileBioCount">0 / 300</small></span>
+        <textarea id="profileBio" rows="3" maxlength="300" placeholder="Parlez-nous de vous en quelques mots"></textarea></label>
+      <datalist id="nationalityList">
+        <option value="Congolaise (RDC)"><option value="Congolaise (Congo-Brazzaville)"><option value="Angolaise">
+        <option value="Burundaise"><option value="Rwandaise"><option value="Camerounaise"><option value="Ivoirienne">
+        <option value="Sénégalaise"><option value="Béninoise"><option value="Togolaise"><option value="Gabonaise">
+        <option value="Nigériane"><option value="Kényane"><option value="Sud-africaine"><option value="Française">
+        <option value="Belge"><option value="Canadienne"><option value="Américaine">
+      </datalist>
       <button type="submit" class="primary-btn">Enregistrer</button>
+      <p class="modal-status" id="profileStatus" role="status"></p>
     </form>
+    <div class="profile-actions">
+      <button type="button" class="ghost-btn" id="msgBtn">Mes messages <span class="count-badge" id="msgBadge" hidden>0</span></button>
+      <button type="button" class="ghost-btn" id="bugBtn">Signaler un bug</button>
+      <button type="button" class="ghost-btn admin-only" id="adminBtn" hidden>Panneau administrateur</button>
+      <button type="button" class="ghost-btn danger" id="logoutBtn">Se déconnecter</button>
+    </div>
+  </div>
+</div>
 
-    <ul class="member-perks">
-      <li>Annonces réservées aux membres dans la cloche</li>
-      <li>Formulaire de contact pré-rempli</li>
-      <li>Nom et photo personnalisables</li>
-    </ul>
+<div class="modal" id="inboxModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="inboxTitle">
+    <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
+    <h3 id="inboxTitle">Mes messages</h3>
+    <p class="modal-sub">Messages envoyés par l'équipe GLORY TSL GROUP.</p>
+    <ul class="inbox-list" id="inboxList"></ul>
+    <button type="button" class="ghost-btn" data-back-profile>← Retour au profil</button>
+  </div>
+</div>
 
-    <p class="modal-status" id="profileStatus" role="status"></p>
-    <button type="button" class="logout-btn" id="logoutBtn">Se déconnecter</button>
+<div class="modal" id="bugModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="bugTitleH">
+    <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
+    <h3 id="bugTitleH">Signaler un bug</h3>
+    <p class="modal-sub">Décrivez le problème rencontré. Votre nom, votre e-mail, la page et votre navigateur sont joints au signalement.</p>
+    <form id="bugForm" class="modal-form">
+      <label class="field"><span>Titre</span>
+        <input type="text" id="bugTitle" maxlength="100" placeholder="Ex. Le bouton de connexion ne répond pas" required></label>
+      <label class="field"><span>Description</span>
+        <textarea id="bugDesc" rows="5" maxlength="1500" placeholder="Que s'est-il passé ? Que faisiez-vous juste avant ?" required></textarea></label>
+      <button type="submit" class="primary-btn">Envoyer le signalement</button>
+      <p class="modal-status" id="bugStatus" role="status"></p>
+    </form>
+    <button type="button" class="ghost-btn" data-back-profile>← Retour au profil</button>
+  </div>
+</div>
+
+<div class="modal" id="adminModal" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
+    <h3 id="adminTitle">Panneau administrateur</h3>
+    <div class="admin-tabs" role="tablist">
+      <button type="button" class="active" data-admin-tab="send">Envoyer</button>
+      <button type="button" data-admin-tab="sent">Envoyés</button>
+      <button type="button" data-admin-tab="members">Membres</button>
+      <button type="button" data-admin-tab="bugs">Bugs</button>
+    </div>
+
+    <div data-admin-panel="send">
+      <form id="sendForm" class="modal-form">
+        <label class="field"><span>Destinataire</span>
+          <select id="sendTo"><option value="all">Tous les membres</option></select></label>
+        <label class="field"><span>Titre</span>
+          <input type="text" id="sendTitle" maxlength="100" required></label>
+        <label class="field"><span>Message</span>
+          <textarea id="sendText" rows="5" maxlength="1000" required></textarea></label>
+        <button type="submit" class="primary-btn">Envoyer le message</button>
+        <p class="modal-status" id="sendStatus" role="status"></p>
+      </form>
+    </div>
+    <div data-admin-panel="sent" hidden><ul class="inbox-list" id="sentList"></ul></div>
+    <div data-admin-panel="members" hidden><ul class="inbox-list" id="membersList"></ul></div>
+    <div data-admin-panel="bugs" hidden><ul class="inbox-list" id="bugsList"></ul></div>
+
+    <button type="button" class="ghost-btn" data-back-profile>← Retour au profil</button>
   </div>
 </div>
 
@@ -501,6 +564,6 @@
 <button class="back-top" id="backTop" aria-label="Retour en haut">↑</button>
 
 <script src="script.js"></script>
-<script type="module" src="auth.js"></script>
+<script type="module" src="account.js"></script>
 </body>
 </html>

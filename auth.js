@@ -4,6 +4,10 @@ import { firebaseConfig } from "./firebase-config.js";
 const FB = "https://www.gstatic.com/firebasejs/11.0.2/";
 const EMAIL_KEY = "glory-email-for-signin";
 
+// Administrateur du site. Ce contrôle sert à l'affichage : la vraie sécurité
+// est assurée par les règles Firestore (voir firestore.rules).
+export const ADMIN_EMAIL = "luniaiatslgroupe@gmail.com";
+
 const $ = id => document.getElementById(id);
 
 const accountBtn = $("accountBtn");
@@ -20,6 +24,12 @@ const authStatus = $("authStatus");
 const profileForm = $("profileForm");
 const profileName = $("profileName");
 const profileEmail = $("profileEmail");
+const profileNationality = $("profileNationality");
+const profileCity = $("profileCity");
+const profileJob = $("profileJob");
+const profileWhatsapp = $("profileWhatsapp");
+const profileBio = $("profileBio");
+const profileBioCount = $("profileBioCount");
 const profileAvatar = $("profileAvatar");
 const profilePhotoInput = $("profilePhotoInput");
 const profileStatus = $("profileStatus");
@@ -33,8 +43,12 @@ let auth = null;
 let db = null;
 let fb = {};          // fonctions Firebase chargées à la demande
 let currentUser = null;
-let profile = {};     // { displayName, photoData }
+let profile = {};     // { displayName, photoData, bio, nationality, city, job, whatsapp }
 let pendingPhoto = null;
+
+// Accès pour account.js (messages, signalement de bug, administration)
+export function getFirebase() { return { auth, db, fb }; }
+export function getUser() { return window.gloryUser || null; }
 
 function missingConfig() {
   const missing = [];
@@ -52,32 +66,32 @@ function emit(name, detail) {
   window.dispatchEvent(new CustomEvent(name, { detail }));
 }
 
-function toast(title, text, type) {
+export function toast(title, text, type) {
   emit("glory-toast", { title, text, type });
 }
 
-function setStatus(el, message, kind) {
+export function setStatus(el, message, kind) {
   if (!el) return;
   el.textContent = message || "";
   el.className = "modal-status" + (kind ? " " + kind : "");
 }
 
 // ---------------------------------------------------------------- MODALES
-function openModal(modal) {
+export function openModal(modal) {
   if (!modal) return;
+  document.querySelectorAll(".modal").forEach(m => { if (m !== modal) m.hidden = true; });
   modal.hidden = false;
   document.body.classList.add("modal-open");
-  const first = modal.querySelector("input:not([readonly]), button");
+  const first = modal.querySelector("input:not([readonly]):not([type=file]), textarea, select");
   setTimeout(() => first && first.focus(), 50);
 }
 
-function closeModals() {
-  [authModal, profileModal].forEach(m => { if (m) m.hidden = true; });
+export function closeModals() {
+  document.querySelectorAll(".modal").forEach(m => { m.hidden = true; });
   document.body.classList.remove("modal-open");
 }
 
-[authModal, profileModal].forEach(modal => {
-  if (!modal) return;
+document.querySelectorAll(".modal").forEach(modal => {
   modal.addEventListener("click", e => {
     if (e.target === modal || e.target.closest("[data-close]")) closeModals();
   });
@@ -101,21 +115,22 @@ function openAuth() {
   openModal(authModal);
 }
 
+function openProfile() {
+  fillProfileForm();
+  openModal(profileModal);
+}
+
 window.addEventListener("glory-open-auth", openAuth);
+window.addEventListener("glory-open-profile", () => { if (currentUser) openProfile(); else openAuth(); });
 
 accountBtn.addEventListener("click", () => {
-  if (currentUser) {
-    fillProfileForm();
-    openModal(profileModal);
-  } else {
-    openAuth();
-  }
+  currentUser ? openProfile() : openAuth();
 });
 
 document.querySelectorAll("[data-open-auth]").forEach(el =>
   el.addEventListener("click", e => {
     e.preventDefault();
-    currentUser ? (fillProfileForm(), openModal(profileModal)) : openAuth();
+    currentUser ? openProfile() : openAuth();
   })
 );
 
@@ -127,6 +142,7 @@ function initials(name, email) {
 }
 
 function paintAvatar(container, photo, name, email) {
+  if (!container) return;
   container.textContent = "";
   if (photo) {
     const img = document.createElement("img");
@@ -151,6 +167,11 @@ function currentPhoto() {
   return profile.photoData || (currentUser && currentUser.photoURL) || "";
 }
 
+function isAdminUser(user) {
+  return !!(user && user.email && user.emailVerified &&
+            user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+}
+
 // ---------------------------------------------------------------- UI
 function renderUi() {
   if (currentUser) {
@@ -161,10 +182,10 @@ function renderUi() {
     accountBtn.classList.add("logged");
     accountBtn.setAttribute("aria-label", "Mon profil");
 
-    memberTitle.textContent = "Bonjour " + (name.split(" ")[0] || "") + " !";
-    memberText.textContent =
-      "Votre espace membre est actif : annonces réservées, formulaire de contact pré-rempli et profil personnalisable.";
-    memberBtn.textContent = "Mon profil";
+    if (memberTitle) memberTitle.textContent = "Bonjour " + (name.split(" ")[0] || "") + " !";
+    if (memberText) memberText.textContent =
+      "Votre espace membre est actif : messages du groupe, signalement de bug et profil personnalisable.";
+    if (memberBtn) memberBtn.textContent = "Mon profil";
 
     const nameField = $("cName");
     const emailField = $("cEmail");
@@ -176,23 +197,42 @@ function renderUi() {
     accountBtn.classList.remove("logged");
     accountBtn.setAttribute("aria-label", "Se connecter");
 
-    memberTitle.textContent = "Créez votre espace membre";
-    memberText.textContent =
-      "Connectez-vous gratuitement avec Google ou par e-mail pour personnaliser votre profil et accéder aux fonctionnalités réservées aux membres.";
-    memberBtn.textContent = "Se connecter";
+    if (memberTitle) memberTitle.textContent = "Créez votre espace membre";
+    if (memberText) memberText.textContent =
+      "Connectez-vous gratuitement avec Google ou par e-mail pour personnaliser votre profil, recevoir les messages du groupe et signaler un bug.";
+    if (memberBtn) memberBtn.textContent = "Se connecter";
   }
 
   window.gloryUser = currentUser
-    ? { uid: currentUser.uid, name: currentName(), email: currentUser.email, photo: currentPhoto() }
+    ? {
+        uid: currentUser.uid,
+        name: currentName(),
+        email: currentUser.email,
+        photo: currentPhoto(),
+        isAdmin: isAdminUser(currentUser),
+        created: currentUser.metadata && currentUser.metadata.creationTime
+          ? Date.parse(currentUser.metadata.creationTime) : 0
+      }
     : null;
   emit("glory-auth", window.gloryUser);
 }
+
+function updateBioCount() {
+  if (profileBioCount && profileBio) profileBioCount.textContent = profileBio.value.length + " / 300";
+}
+if (profileBio) profileBio.addEventListener("input", updateBioCount);
 
 function fillProfileForm() {
   if (!currentUser) return;
   pendingPhoto = null;
   profileName.value = currentName();
   profileEmail.value = currentUser.email || "";
+  profileNationality.value = profile.nationality || "";
+  profileCity.value = profile.city || "";
+  profileJob.value = profile.job || "";
+  profileWhatsapp.value = profile.whatsapp || "";
+  profileBio.value = profile.bio || "";
+  updateBioCount();
   paintAvatar(profileAvatar, currentPhoto(), currentName(), currentUser.email);
   setStatus(profileStatus, "");
 }
@@ -250,6 +290,17 @@ async function loadProfile(user) {
     const snap = await fb.getDoc(fb.doc(db, "users", user.uid));
     if (snap.exists()) profile = { ...profile, ...snap.data() };
   } catch (e) { /* Firestore non activé : on garde le profil local */ }
+
+  // Fiche minimale côté serveur pour que l'administrateur voie les membres
+  try {
+    const base = { email: user.email || "", lastLogin: fb.serverTimestamp() };
+    if (!profile.displayName) base.displayName = currentNameFor(user);
+    await fb.setDoc(fb.doc(db, "users", user.uid), base, { merge: true });
+  } catch (e) { /* ignoré */ }
+}
+
+function currentNameFor(user) {
+  return (user.displayName || (user.email ? user.email.split("@")[0] : "") || "").trim().slice(0, 60);
 }
 
 async function startAuth() {
@@ -398,15 +449,37 @@ profileForm.addEventListener("submit", async e => {
   if (!currentUser) return;
 
   const name = profileName.value.trim();
+  const nationality = profileNationality.value.trim();
+  const city = profileCity.value.trim();
+  const job = profileJob.value.trim();
+  const whatsapp = profileWhatsapp.value.trim();
+  const bio = profileBio.value.trim();
+
   if (name.length < 2 || name.length > 60) {
     setStatus(profileStatus, "Le nom doit contenir entre 2 et 60 caractères.", "error");
+    return;
+  }
+  if (nationality.length > 60 || city.length > 60 || job.length > 60) {
+    setStatus(profileStatus, "Nationalité, ville et profession : 60 caractères maximum.", "error");
+    return;
+  }
+  if (whatsapp && !/^\+?[0-9 ()-]{6,20}$/.test(whatsapp)) {
+    setStatus(profileStatus, "Numéro WhatsApp invalide (chiffres, espaces et + uniquement).", "error");
+    return;
+  }
+  if (bio.length > 300) {
+    setStatus(profileStatus, "La bio ne peut pas dépasser 300 caractères.", "error");
     return;
   }
 
   const submit = profileForm.querySelector("button[type=submit]");
   submit.disabled = true;
 
-  const next = { displayName: name, photoData: pendingPhoto || profile.photoData || "" };
+  const next = {
+    displayName: name,
+    photoData: pendingPhoto || profile.photoData || "",
+    nationality, city, job, whatsapp, bio
+  };
   let savedOnline = true;
 
   try {
@@ -415,7 +488,7 @@ profileForm.addEventListener("submit", async e => {
 
   try {
     await fb.setDoc(fb.doc(db, "users", currentUser.uid),
-      { ...next, updatedAt: fb.serverTimestamp() }, { merge: true });
+      { ...next, email: currentUser.email || "", updatedAt: fb.serverTimestamp() }, { merge: true });
   } catch (err) { savedOnline = false; }
 
   try {
