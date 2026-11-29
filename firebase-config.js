@@ -1,19 +1,19 @@
 // =====================================================================
 // CONFIGURATION FIREBASE - GLORY TSL GROUP
-// Console Firebase > Paramètres du projet > Vos applications > Application Web
-// Copiez les valeurs de "firebaseConfig" ci-dessous.
+// Projet : glory-tsl-groupe
 // (La clé apiKey d'une application web n'est pas un secret : elle est
 //  protégée par les domaines autorisés et les règles de sécurité.)
 // =====================================================================
 export const firebaseConfig = {
-  apiKey: "COLLER_ICI_LA_CLE_API_WEB",
-  authDomain: "project-386284505924.firebaseapp.com", // à vérifier dans la console
-  projectId: "project-386284505924",                  // à vérifier dans la console
-  messagingSenderId: "386284505924",
-  appId: "1:386284505924:web:00ebb826dc8fc60d252511"
+  apiKey: "AIzaSyAtozRGeORpt3OWVV83q1OJKmcqT8Zjf24",
+  authDomain: "glory-tsl-groupe.firebaseapp.com",
+  projectId: "glory-tsl-groupe",
+  storageBucket: "glory-tsl-groupe.firebasestorage.app",
+  messagingSenderId: "240274878247",
+  appId: "1:240274878247:web:ef77ef88d580c3de614302"
 };
 
-// ID client OAuth Google (type "Application Web"), déjà associé au
+// ID client OAuth Google (type "Application Web"), associé au
 // fournisseur Google dans Firebase Authentication. Gardé ici pour mémoire.
 export const googleWebClientId =
-  "386284505924-vga8cj7bt4n7kp7a5429mprq5m9f7gdf.apps.googleusercontent.com";
+  "240274878247-aluj2r2o28t905qkv3smfjjk1fmntuni.apps.googleusercontent.com";
