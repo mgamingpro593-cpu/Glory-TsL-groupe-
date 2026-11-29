@@ -104,7 +104,30 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // PLATFORMS
-  const platforms = [];
+  // Pour ajouter une plateforme : copiez un bloc ci-dessous.
+  const GAMEPAD_ICON = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.3 6H6.7A4.7 4.7 0 0 0 2 10.7v1.1c0 3 1.5 6.2 3.4 6.2 1.2 0 1.8-.9 2.6-2 .6-.8 1.2-1.1 2-1.1h4c.8 0 1.4.3 2 1.1.8 1.1 1.4 2 2.6 2 1.9 0 3.4-3.2 3.4-6.2v-1.1A4.7 4.7 0 0 0 17.3 6z"/></svg>`;
+
+  const platforms = [
+    {
+      icon: GAMEPAD_ICON,
+      name: "GLORY GAMERS",
+      category: "Plateforme de jeux",
+      description:
+        "GLORY GAMERS est une plateforme de téléchargement de jeux. " +
+        "Parcourez la bibliothèque par catégories (Action, Sport, Course…), " +
+        "découvrez les jeux populaires et consultez pour chaque titre une fiche claire : " +
+        "plateforme, taille, version, développeur et configuration minimale. " +
+        "Suivez aussi les nouveautés en direct sur notre canal WhatsApp.",
+      tags: ["Android", "PC", "Catalogue de jeux", "Nouveautés"],
+      url: "https://glory-gamers.vercel.app",
+      channel: "https://whatsapp.com/channel/0029VbEDumm1t90b5Qr14008",
+      screens: [
+        "assets/glory-gamers-jeu-1.webp",
+        "assets/glory-gamers-accueil.webp",
+        "assets/glory-gamers-jeu-2.webp"
+      ]
+    }
+  ];
 
   const platformGrid = document.getElementById("platformGrid");
 
@@ -125,18 +148,41 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    platformGrid.innerHTML = platforms.map(platform => `
-      <article class="platform-card">
-        <div class="platform-icon">${platform.icon}</div>
-        <h3>${platform.name}</h3>
-        <p>${platform.description}</p>
-        <a href="${platform.url}"
-           target="_blank"
-           rel="noopener noreferrer">
-          Visiter la plateforme →
-        </a>
-      </article>
-    `).join("");
+    platformGrid.innerHTML = platforms.map(platform => {
+      const hasMedia = platform.screens && platform.screens.length;
+
+      const tags = (platform.tags || [])
+        .map(tag => `<span class="platform-tag">${tag}</span>`)
+        .join("");
+
+      const channelBtn = platform.channel
+        ? `<a class="btn-channel" href="${platform.channel}" target="_blank" rel="noopener noreferrer">Rejoindre le canal WhatsApp</a>`
+        : "";
+
+      const media = hasMedia ? `
+        <div class="platform-media" aria-hidden="false">
+          ${platform.screens.map((src, i) => `
+            <img class="phone phone-${i + 1}" src="${src}" alt="Aperçu de ${platform.name} (écran ${i + 1})" loading="lazy">
+          `).join("")}
+        </div>` : "";
+
+      return `
+        <article class="platform-card${hasMedia ? " has-media" : ""}">
+          <div class="platform-body">
+            <div class="platform-icon">${platform.icon}</div>
+            ${platform.category ? `<span class="platform-category">${platform.category}</span>` : ""}
+            <h3>${platform.name}</h3>
+            <p>${platform.description}</p>
+            ${tags ? `<div class="platform-tags">${tags}</div>` : ""}
+            <div class="platform-actions">
+              <a class="btn-visit" href="${platform.url}" target="_blank" rel="noopener noreferrer">Visiter la plateforme</a>
+              ${channelBtn}
+            </div>
+          </div>
+          ${media}
+        </article>
+      `;
+    }).join("");
   }
 
   renderPlatforms();
@@ -186,6 +232,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // La liste ci-dessous sert de secours si updates.json est illisible.
   // =====================================================
   let notifications = [
+    {
+      id: "n4",
+      title: "GLORY GAMERS rejoint l'écosystème",
+      text: "Notre plateforme de téléchargement de jeux est désormais disponible. Découvrez le catalogue et rejoignez le canal WhatsApp.",
+      date: "2026-11-29",
+      link: "#platforms"
+    },
     {
       id: "n3",
       title: "Nouvelles plateformes à venir",

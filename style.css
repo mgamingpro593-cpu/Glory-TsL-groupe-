@@ -1493,3 +1493,163 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 @media(prefers-reduced-motion:reduce) {
   .notif-btn.ring svg { animation: none; }
 }
+
+/* PLATEFORME EN VEDETTE */
+.platform-card.has-media {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 30px;
+  align-items: center;
+  padding: 44px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 85% 50%, rgba(132,104,255,.16), transparent 55%),
+    var(--card);
+}
+
+.platform-card.has-media:hover { transform: none; }
+
+.platform-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0;
+  box-shadow: 0 12px 30px rgba(112,82,232,.3);
+}
+
+.platform-category {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.platform-card.has-media h3 {
+  margin: 16px 0 14px;
+  font-size: clamp(30px,4vw,42px);
+  letter-spacing: -1.5px;
+}
+
+.platform-card.has-media p { font-size: 14px; line-height: 1.9; max-width: 520px; }
+
+.platform-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+
+.platform-tag {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.platform-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+.platform-card .platform-actions a {
+  display: inline-block;
+  margin-top: 0;
+  padding: 15px 22px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  transition: transform .3s, box-shadow .3s, border-color .3s;
+}
+
+.btn-visit {
+  background: var(--accent);
+  color: #fff !important;
+  box-shadow: 0 10px 25px rgba(112,82,232,.25);
+}
+
+.btn-channel {
+  border: 1px solid #25d366;
+  color: #1aa851 !important;
+  background: rgba(37,211,102,.08);
+}
+
+body.dark .btn-channel { color: #4be58a !important; }
+
+.btn-visit:hover, .btn-channel:hover { transform: translateY(-3px); }
+
+/* Téléphones flottants */
+.platform-media {
+  position: relative;
+  height: 520px;
+}
+
+.phone {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 25px 35px rgba(20,12,60,.35));
+}
+
+.phone-2 {
+  width: 235px;
+  left: 50%;
+  top: 8px;
+  margin-left: -118px;
+  z-index: 3;
+  animation: phoneFloat 5s ease-in-out infinite;
+}
+
+.phone-1 {
+  width: 190px;
+  left: 4%;
+  top: 70px;
+  z-index: 2;
+  transform: rotate(-8deg);
+  animation: phoneFloatLeft 5s ease-in-out infinite .8s;
+}
+
+.phone-3 {
+  width: 190px;
+  right: 4%;
+  top: 70px;
+  z-index: 2;
+  transform: rotate(8deg);
+  animation: phoneFloatRight 5s ease-in-out infinite 1.6s;
+}
+
+@keyframes phoneFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes phoneFloatLeft {
+  0%,100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-12px) rotate(-8deg); }
+}
+
+@keyframes phoneFloatRight {
+  0%,100% { transform: translateY(0) rotate(8deg); }
+  50% { transform: translateY(-12px) rotate(8deg); }
+}
+
+@media(max-width:1000px) {
+  .platform-card.has-media { grid-template-columns: 1fr; padding: 34px 26px; }
+  .platform-media { height: 470px; }
+}
+
+@media(max-width:760px) {
+  .platform-card.has-media { padding: 28px 20px; }
+  .platform-media { height: 400px; }
+  .phone-2 { width: 180px; margin-left: -90px; }
+  .phone-1, .phone-3 { width: 140px; top: 60px; }
+  .platform-actions a { width: 100%; text-align: center; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .phone { animation: none !important; }
+}
