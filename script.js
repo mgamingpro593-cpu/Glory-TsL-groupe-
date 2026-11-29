@@ -122,9 +122,18 @@ document.addEventListener("DOMContentLoaded", () => {
       url: "https://glory-gamers.vercel.app",
       channel: "https://whatsapp.com/channel/0029VbEDumm1t90b5Qr14008",
       screens: [
-        "assets/glory-gamers-jeu-1.webp",
-        "assets/glory-gamers-accueil.webp",
-        "assets/glory-gamers-jeu-2.webp"
+        {
+          src: "https://i.ibb.co/GfRc8xHg/glory-gamers-jeu-1.webp",
+          fallback: "assets/glory-gamers-jeu-1.webp"
+        },
+        {
+          src: "https://i.ibb.co/XxRp0jjr/glory-gamers-accueil.webp",
+          fallback: "assets/glory-gamers-accueil.webp"
+        },
+        {
+          src: "https://i.ibb.co/1GqYNkbd/glory-gamers-jeu-2.webp",
+          fallback: "assets/glory-gamers-jeu-2.webp"
+        }
       ]
     }
   ];
@@ -161,8 +170,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const media = hasMedia ? `
         <div class="platform-media" aria-hidden="false">
-          ${platform.screens.map((src, i) => `
-            <img class="phone phone-${i + 1}" src="${src}" alt="Aperçu de ${platform.name} (écran ${i + 1})" loading="lazy">
+          ${platform.screens.map((screen, i) => `
+            <img class="phone phone-${i + 1}" src="${screen.src}" alt="Aperçu de ${platform.name} (écran ${i + 1})" loading="lazy" onerror="this.onerror=null;this.src='${screen.fallback}';">
           `).join("")}
         </div>` : "";
 
