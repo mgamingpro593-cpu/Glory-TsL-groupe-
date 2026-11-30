@@ -123,3 +123,44 @@ Faites relire les traductions lingála et kiswahili par un locuteur natif avant 
   suivi côté client (profil > Mes commandes), gestion côté administrateur
   (profil > Panneau administrateur > Commandes : statut et note pour le client).
 - Republiez `firestore.rules` dans la console Firebase (nouvelle règle `orders`).
+
+## Générateur de pages (« Créer mon site »)
+
+Un membre connecté clique sur « Créer mon site » (ou l'équivalent pour chaque service),
+arrive sur `creer.html`, décrit son projet, choisit une adresse : la page est générée par
+l'IA dans le style GLORY TSL, publiée et listée dans « Mes sites ».
+
+Fichiers : `creer.html`, `builder.js` (interface), `api/generate.js` (génération),
+`api/site.js` (diffusion), `api/_lib.js` (règles, nettoyage, noms réservés),
+`sites-config.js` (domaine), `vercel.json`, `package.json`.
+
+### Mise en route (obligatoire, côté Vercel)
+1. Variables d'environnement du projet Vercel (Settings > Environment Variables) :
+   - `ANTHROPIC_API_KEY` : clé API (console.anthropic.com). Elle reste sur le serveur.
+   - `FIREBASE_SERVICE_ACCOUNT` : contenu JSON d'un compte de service Firebase
+     (Paramètres du projet > Comptes de service > Générer une clé privée).
+   - Facultatif : `GEN_DAILY_LIMIT` (défaut 3 générations par jour et par compte),
+     `GEN_MAX_SITES` (défaut 5 pages par compte), `ANTHROPIC_MODEL`.
+2. Republiez `firestore.rules` (règles `sites` et `quotas`).
+3. Remettez tout en ligne : Vercel installe `firebase-admin` grâce à `package.json`.
+Chaque génération consomme du crédit API : gardez les limites ci-dessus.
+
+### Adresses du type nom.glorytsl.app
+Tant que rien n'est configuré, les pages sont servies sur `https://glory-tsl-groupe.vercel.app/s/nom`.
+Pour avoir `nom.glorytsl.app` :
+1. Achetez le domaine `glorytsl.app` (chez un registrar).
+2. Dans Vercel > Domains, ajoutez `glorytsl.app` et `*.glorytsl.app` ; pour le générique,
+   Vercel demande de pointer les serveurs de noms (nameservers) du domaine vers Vercel.
+3. Dans `sites-config.js`, passez `SUBDOMAINS_ENABLED` à `true`.
+Si vous choisissez un autre domaine, changez-le aussi dans `vercel.json` et `sites-config.js`.
+
+### Sécurité et conformité
+Les pages générées n'ont aucun JavaScript ni formulaire (politique de sécurité intégrée),
+chaque page porte « Signaler ce site » (e-mail de l'administrateur), et l'administrateur peut
+suspendre ou supprimer une page (panneau admin > Sites). Complétez la liste `RESERVED` de
+`api/_lib.js` avec les noms que vous voulez interdire (marques, banques, administrations).
+Ajoutez dans vos CGP une clause sur les contenus interdits et le retrait des pages signalées.
+
+## Aide flottante
+`helper.js` : bouton « ? » en bas à droite avec les questions importantes (modifiez le
+tableau `QA`). Le lien WhatsApp s'y ajoute automatiquement quand le numéro est renseigné.

@@ -1,5 +1,6 @@
 // GLORY TSL GROUP - Espace membre : messages reçus, signalement de bug, panneau administrateur
 import { getFirebase, openModal, closeModals, setStatus, toast } from "./auth.js";
+import { siteUrl } from "./sites-config.js";
 
 const $ = id => document.getElementById(id);
 
@@ -390,6 +391,50 @@ if (sendForm) sendForm.addEventListener("submit", async e => {
     submit.disabled = false;
   }
 });
+
+
+// ---- Sites générés (administration)
+const adminSitesList = $("adminSitesList");
+const adminSitesTab = document.querySelector('[data-admin-tab="sites"]');
+
+async function loadAdminSites() {
+  if (!user || !user.isAdmin || !adminSitesList) return;
+  const { db, fb } = getFirebase();
+  adminSitesList.textContent = "";
+  try {
+    const snap = await fb.getDocs(fb.query(fb.collection(db, "sites"), fb.orderBy("updatedAt", "desc"), fb.limit(100)));
+    if (snap.empty) { adminSitesList.appendChild(el("li", "inbox-empty", "Aucune page pour le moment.")); return; }
+    snap.docs.forEach(d => {
+      const x = d.data();
+      const item = el("li", "admin-row");
+      item.appendChild(el("strong", "", (x.title || x.slug) + " — " + x.slug));
+      item.appendChild(el("span", "", x.prompt || ""));
+      item.appendChild(el("small", "", (x.email || "") + " · " + (x.service || "") + " · " + (x.status || "publié") + " · " + formatDate(x.updatedAt)));
+      const actions = el("div", "admin-actions");
+      const open = el("a", "mini-btn", "Ouvrir");
+      open.href = siteUrl(x.slug); open.target = "_blank"; open.rel = "noopener noreferrer";
+      const toggle = el("button", "mini-btn", x.status === "suspendu" ? "Réactiver" : "Suspendre");
+      toggle.type = "button";
+      toggle.addEventListener("click", async () => {
+        try { await fb.updateDoc(fb.doc(db, "sites", d.id), { status: x.status === "suspendu" ? "publié" : "suspendu" }); loadAdminSites(); }
+        catch (e) { toast("Mise à jour impossible", "Vérifiez les règles Firestore."); }
+      });
+      const del = el("button", "mini-btn danger", "Supprimer");
+      del.type = "button";
+      del.addEventListener("click", async () => {
+        if (!confirm("Supprimer définitivement cette page ?")) return;
+        try { await fb.deleteDoc(fb.doc(db, "sites", d.id)); loadAdminSites(); }
+        catch (e) { toast("Suppression impossible", "Vérifiez les règles Firestore."); }
+      });
+      actions.append(open, toggle, del);
+      item.appendChild(actions);
+      adminSitesList.appendChild(item);
+    });
+  } catch (e) {
+    adminSitesList.appendChild(el("li", "inbox-empty", "Impossible de lire les pages. Vérifiez les règles Firestore."));
+  }
+}
+if (adminSitesTab) adminSitesTab.addEventListener("click", loadAdminSites);
 
 // ================================================================ ÉTAT DE CONNEXION
 function applyUser(next) {

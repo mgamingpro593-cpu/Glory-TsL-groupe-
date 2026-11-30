@@ -1,7 +1,6 @@
 // GLORY TSL GROUP - Offres, devis, commandes, suivi de commande et bouton WhatsApp
 import { getFirebase, openModal, closeModals, setStatus, toast } from "./auth.js";
 import { SERVICES, WHATSAPP_NUMBER, ORDER_STATUSES, PAYMENT_METHODS } from "./services-config.js";
-import { fetchServices } from "./services-store.js";
 
 const $ = id => document.getElementById(id);
 const t = s => (window.gloryI18n ? window.gloryI18n.t(s) : s);
@@ -27,6 +26,33 @@ function formatDate(value) {
   return toDate(value).toLocaleString(locale(), {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
   });
+}
+
+const GENERATOR_LABELS = {
+  "sites-web": "Créer mon site",
+  "creation-graphique": "Créer ma création",
+  "marketing-digital": "Créer mon plan",
+  "services-informatiques": "Créer ma page de services",
+  "documents-pro": "Créer mon document",
+  "conseils-numeriques": "Créer mon guide"
+};
+
+function goCreate(serviceId) {
+  const url = "creer.html?service=" + encodeURIComponent(serviceId);
+  if (user) { location.href = url; return; }
+  try { sessionStorage.setItem("glory-after-login", JSON.stringify({ url, at: Date.now() })); } catch (e) { /* ignoré */ }
+  toast("Connexion requise", t("Connectez-vous pour créer votre page."));
+  window.dispatchEvent(new CustomEvent("glory-open-auth"));
+}
+
+function afterLoginRedirect() {
+  try {
+    const raw = sessionStorage.getItem("glory-after-login");
+    if (!raw) return;
+    sessionStorage.removeItem("glory-after-login");
+    const d = JSON.parse(raw);
+    if (d && d.url && Date.now() - d.at < 5 * 60 * 1000) location.href = d.url;
+  } catch (e) { /* ignoré */ }
 }
 
 const ref = id => String(id).slice(0, 6).toUpperCase();
@@ -73,13 +99,16 @@ function renderOffers() {
     card.appendChild(meta);
 
     const actions = el("div", "offer-actions");
-    const quote = el("button", "primary-btn", "Demander un devis");
+    const create = el("button", "primary-btn", GENERATOR_LABELS[s.id] || "Créer ma page");
+    create.type = "button";
+    create.addEventListener("click", () => goCreate(s.id));
+    const quote = el("button", "ghost-btn", "Demander un devis");
     quote.type = "button";
     quote.addEventListener("click", () => openOrder(s.id, "devis"));
     const order = el("button", "ghost-btn", "Commander");
     order.type = "button";
     order.addEventListener("click", () => openOrder(s.id, "commande"));
-    actions.append(quote, order);
+    actions.append(create, quote, order);
     card.appendChild(actions);
 
     grid.appendChild(card);
@@ -109,8 +138,6 @@ const orderStatus = $("orderStatus");
 
 function fillSelects() {
   if (!orderService || !orderPayment) return;
-  orderService.textContent = "";
-  orderPayment.textContent = "";
   SERVICES.forEach(s => {
     const o = el("option", "", s.name);
     o.value = s.id;
@@ -341,6 +368,7 @@ function applyUser(next) {
     stopOrders();
     startOrders();
   }
+  afterLoginRedirect();
   if (pending) openOrder(pending.serviceId, pending.type);
 }
 
@@ -349,13 +377,4 @@ window.addEventListener("glory-auth", e => applyUser(e.detail));
 renderOffers();
 fillSelects();
 updateWhatsapp();
-
-// Offres et tarifs modifiés dans le tableau de bord (collection Firestore « services ») :
-// ils remplacent la configuration du fichier services-config.js dès qu'ils sont disponibles.
-fetchServices().then(list => {
-  if (!list || !list.length) return;
-  SERVICES.splice(0, SERVICES.length, ...list);
-  renderOffers();
-  fillSelects();
-}).catch(() => { /* on garde services-config.js */ });
 if (window.gloryUser) applyUser(window.gloryUser);

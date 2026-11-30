@@ -44,13 +44,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
-});
 
-// Glory Assistant sur toutes les pages d'informations légales
-(function () {
-  if (window.__gloryAssistant) return;
-  var s = document.createElement("script");
-  s.src = "assistant.js";
-  s.defer = true;
-  document.head.appendChild(s);
-})();
+  // Notifications à l'écran (émises par auth.js, account.js, orders.js, builder.js)
+  window.addEventListener("glory-toast", event => {
+    const d = event.detail || {};
+    let stack = document.getElementById("toastStack");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.className = "toast-stack";
+      stack.id = "toastStack";
+      stack.setAttribute("aria-live", "polite");
+      document.body.appendChild(stack);
+    }
+    const toast = document.createElement("div");
+    toast.className = "toast" + (d.type ? " " + d.type : "");
+    const box = document.createElement("div");
+    box.className = "toast-text";
+    const strong = document.createElement("strong");
+    strong.textContent = d.title || "";
+    const p = document.createElement("p");
+    p.textContent = d.text || "";
+    box.append(strong, p);
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast-close";
+    close.setAttribute("aria-label", "Fermer");
+    close.textContent = "×";
+    const dismiss = () => { toast.classList.add("leaving"); setTimeout(() => toast.remove(), 300); };
+    close.addEventListener("click", dismiss);
+    toast.append(box, close);
+    stack.appendChild(toast);
+    setTimeout(dismiss, 6500);
+  });
+});

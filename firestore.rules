@@ -68,122 +68,19 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
-    // ------------------------------------------------------------------------------------
-    // COMMANDES DE SITES WEB (formulaire « Créer mon site web »)
-    // Le client crée UNE commande (identifiant GTS-AAMMJJ-XXXXXX, statut « Nouvelle demande »),
-    // lit les siennes et ne peut modifier que : l'acceptation du devis et la référence de paiement.
-    // Statut, devis, paiements, liens de livraison : uniquement via l'API serveur (compte de service) ou l'admin.
-    // ------------------------------------------------------------------------------------
-    function okStr(d, k, min, max) {
-      return d[k] is string && d[k].size() >= min && d[k].size() <= max;
-    }
 
-    match /siteOrders/{id} {
+    // Pages générées : écrites uniquement par le serveur (api/generate.js)
+    match /sites/{slug} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-
-      allow create: if signedIn()
-        && request.auth.token.email_verified == true
-        && id.matches('^GTS-[0-9]{6}-[A-Z0-9]{6}$')
-        && request.resource.data.keys().hasOnly([
-          'uid', 'orderId', 'authEmail', 'lang', 'status', 'consent', 'createdAt',
-          'contactName', 'contactEmail', 'whatsapp', 'country', 'city',
-          'profile', 'profileOther', 'goal', 'goalOther', 'projectDescription',
-          'siteName', 'subdomain', 'customDomain', 'colorPrimary', 'colorSecondary', 'theme', 'style',
-          'logoLink', 'imagesLink', 'logoData', 'references', 'features', 'featuresOther',
-          'budget', 'customization', 'deadline'])
-        && request.resource.data.keys().hasAll([
-          'uid', 'orderId', 'authEmail', 'lang', 'status', 'consent', 'createdAt',
-          'contactName', 'contactEmail', 'whatsapp', 'country', 'city',
-          'profile', 'profileOther', 'goal', 'goalOther', 'projectDescription',
-          'siteName', 'subdomain', 'customDomain', 'colorPrimary', 'colorSecondary', 'theme', 'style',
-          'logoLink', 'imagesLink', 'logoData', 'references', 'features', 'featuresOther',
-          'budget', 'customization', 'deadline'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.orderId == id
-        && request.resource.data.authEmail == request.auth.token.email
-        && request.resource.data.status == 'Nouvelle demande'
-        && request.resource.data.consent == true
-        && request.resource.data.createdAt == request.time
-        && okStr(request.resource.data, 'lang', 2, 5)
-        && okStr(request.resource.data, 'contactName', 2, 80)
-        && okStr(request.resource.data, 'contactEmail', 5, 120)
-        && request.resource.data.contactEmail.matches('^[^\\s@<>()]+@[^\\s@<>()]+\\.[^\\s@<>()]{2,}$')
-        && okStr(request.resource.data, 'whatsapp', 6, 20)
-        && request.resource.data.whatsapp.matches('^\\+?[0-9 ()-]{6,20}$')
-        && okStr(request.resource.data, 'country', 2, 60)
-        && okStr(request.resource.data, 'city', 2, 60)
-        && request.resource.data.profile in ['Particulier', 'Entrepreneur', 'Entreprise', 'Association', 'Travailleur indépendant', 'Autre']
-        && okStr(request.resource.data, 'profileOther', 0, 80)
-        && request.resource.data.goal in ['Présenter une entreprise', 'Vendre des produits', 'Proposer des services', 'Créer un portfolio', 'Créer un blog', 'Créer une plateforme', 'Autre']
-        && okStr(request.resource.data, 'goalOther', 0, 80)
-        && okStr(request.resource.data, 'projectDescription', 20, 1500)
-        && okStr(request.resource.data, 'siteName', 2, 80)
-        && okStr(request.resource.data, 'subdomain', 0, 30)
-        && (request.resource.data.subdomain == '' || request.resource.data.subdomain.matches('^[a-z0-9]+(-[a-z0-9]+)*$'))
-        && okStr(request.resource.data, 'customDomain', 0, 120)
-        && request.resource.data.colorPrimary.matches('^#[0-9a-fA-F]{6}$')
-        && request.resource.data.colorSecondary.matches('^#[0-9a-fA-F]{6}$')
-        && request.resource.data.theme in ['Clair', 'Sombre', 'Clair et sombre (bascule)']
-        && request.resource.data.style in ['Moderne', 'Professionnel', 'Minimaliste', 'Luxueux']
-        && okStr(request.resource.data, 'logoLink', 0, 300)
-        && okStr(request.resource.data, 'imagesLink', 0, 300)
-        && (request.resource.data.logoData == '' || (okStr(request.resource.data, 'logoData', 0, 90000) && request.resource.data.logoData.matches('^data:image/(jpeg|png|webp);base64,.*')))
-        && okStr(request.resource.data, 'references', 0, 600)
-        && request.resource.data.features is list && request.resource.data.features.size() <= 9
-        && okStr(request.resource.data, 'featuresOther', 0, 500)
-        && okStr(request.resource.data, 'budget', 1, 60)
-        && request.resource.data.customization in [
-          'Standard (modèle adapté à votre identité)', 'Avancé (design personnalisé)', 'Sur mesure (conception complète)']
-        && okStr(request.resource.data, 'deadline', 0, 10);
-
-      allow update: if isAdmin() || (
-        signedIn() && resource.data.uid == request.auth.uid && (
-          // acceptation du devis (une fois, seulement si un devis a été envoyé)
-          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quoteAccepted', 'quoteAcceptedAt'])
-            && request.resource.data.quoteAccepted == true
-            && resource.data.status == 'Devis envoyé'
-            && resource.data.quote != null
-            && resource.data.quoteAccepted != true)
-          ||
-          // référence de la transaction de paiement (après acceptation du devis)
-          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentRef'])
-            && request.resource.data.paymentRef is string
-            && request.resource.data.paymentRef.size() >= 3 && request.resource.data.paymentRef.size() <= 100
-            && resource.data.quoteAccepted == true)
-        ));
-      allow delete: if isAdmin();
-
-      // Journal des changements : écrit par le serveur uniquement, lisible par le client concerné
-      match /events/{eid} {
-        allow read: if signedIn() && (get(/databases/$(database)/documents/siteOrders/$(id)).data.uid == request.auth.uid || isAdmin());
-        allow write: if false;
-      }
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow create: if false;
     }
 
-    // Paiements enregistrés (serveur uniquement) : lecture admin
-    match /payments/{id} {
-      allow read: if isAdmin();
-      allow write: if false;
-    }
-
-    // Réservation des sous-domaines : accessible uniquement via l'API (vérification de disponibilité)
-    match /subdomains/{name} {
+    // Quotas journaliers : serveur uniquement
+    match /quotas/{id} {
       allow read, write: if false;
-    }
-
-    // Offres et tarifs publics (modifiables dans le tableau de bord administrateur)
-    match /services/{id} {
-      allow read: if true;
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['icon', 'name', 'description', 'price', 'from', 'delay', 'order', 'active'])
-        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80
-        && request.resource.data.description is string && request.resource.data.description.size() <= 400
-        && request.resource.data.price is string && request.resource.data.price.size() <= 40
-        && request.resource.data.delay is string && request.resource.data.delay.size() <= 40
-        && request.resource.data.icon is string && request.resource.data.icon.size() <= 8
-        && request.resource.data.from is bool && request.resource.data.active is bool
-        && request.resource.data.order is number;
-      allow delete: if isAdmin();
     }
   }
 }

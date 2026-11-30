@@ -27,7 +27,6 @@
     <a href="#home">Accueil</a>
     <a href="#about">À propos</a>
     <a href="#services">Services</a>
-    <a href="#create">Créer mon site</a>
     <a href="#offers">Offres</a>
     <a href="#method">Méthode</a>
     <a href="#platforms">Plateformes</a>
@@ -88,7 +87,7 @@
       </p>
 
       <div class="hero-buttons">
-        <button type="button" class="primary-btn" data-open-wizard>Créer mon site web</button>
+        <a href="#contact" class="primary-btn">Démarrer un projet</a>
         <a href="#services" class="secondary-btn">Découvrir nos services</a>
       </div>
 
@@ -219,36 +218,6 @@
         <h3>Conseil digital</h3>
         <p>Un accompagnement pour structurer, lancer et faire grandir vos projets en ligne.</p>
       </article>
-    </div>
-  </section>
-
-  <!-- CRÉER MON SITE WEB -->
-  <section class="create section" id="create">
-    <div class="section-label reveal">Créer mon site web</div>
-    <div class="create-card reveal">
-      <div class="create-text">
-        <h2>Votre site web, <span>de la commande à la livraison.</span></h2>
-        <p>Répondez à un formulaire guidé en 7 étapes : nous préparons un devis écrit, vous le validez, puis vous suivez l'avancement de votre commande en ligne. Aucun paiement n'est demandé avant l'acceptation du devis.</p>
-        <ul class="check-list">
-          <li>Un identifiant unique pour chaque commande</li>
-          <li>Un e-mail à chaque changement de statut</li>
-          <li>Une adresse dédiée pour votre site, en ligne uniquement après son déploiement réel</li>
-        </ul>
-        <div class="delay-note"><strong>Délai de livraison</strong><p>Votre site web sera livré sous 48 heures après validation de votre commande et confirmation de tous les éléments nécessaires. Certains projets complexes peuvent nécessiter un délai supplémentaire communiqué au client.</p></div>
-        <div class="hero-buttons">
-          <button type="button" class="primary-btn" data-open-wizard>Créer mon site web</button>
-          <button type="button" class="secondary-btn" data-open-tracking>Suivre ma commande</button>
-        </div>
-      </div>
-      <ol class="create-steps">
-        <li>Informations personnelles</li>
-        <li>Profil</li>
-        <li>Objectif du site</li>
-        <li>Personnalisation</li>
-        <li>Fonctionnalités</li>
-        <li>Budget et délai</li>
-        <li>Récapitulatif</li>
-      </ol>
     </div>
   </section>
 
@@ -462,7 +431,6 @@
       <a href="tarifs.html">Tarifs</a>
       <a href="paiement.html">Modalités de paiement</a>
       <a href="cgp.html">Conditions de prestation</a>
-      <a href="remboursement.html">Politique de remboursement</a>
       <a href="confidentialite.html">Politique de confidentialité</a>
       <a href="droits-auteur.html">Droits d'auteur</a>
       <a href="mentions-legales.html">Mentions légales</a>
@@ -538,11 +506,10 @@
       <p class="modal-status" id="profileStatus" role="status"></p>
     </form>
     <div class="profile-actions">
-      <button type="button" class="ghost-btn" id="siteOrdersBtn">Mes sites web</button>
+      <a class="ghost-btn" href="creer.html#mes-sites" id="sitesLink">Mes sites</a>
       <button type="button" class="ghost-btn" id="ordersBtn">Mes commandes</button>
       <button type="button" class="ghost-btn" id="msgBtn">Mes messages <span class="count-badge" id="msgBadge" hidden>0</span></button>
       <button type="button" class="ghost-btn" id="bugBtn">Signaler un bug</button>
-      <a class="ghost-btn admin-only" id="adminDashLink" href="admin.html" hidden>Tableau de bord</a>
       <button type="button" class="ghost-btn admin-only" id="adminBtn" hidden>Panneau administrateur</button>
       <button type="button" class="ghost-btn danger" id="logoutBtn">Se déconnecter</button>
     </div>
@@ -583,6 +550,7 @@
     <div class="admin-tabs" role="tablist">
       <button type="button" class="active" data-admin-tab="send">Envoyer</button>
       <button type="button" data-admin-tab="orders">Commandes</button>
+      <button type="button" data-admin-tab="sites">Sites</button>
       <button type="button" data-admin-tab="sent">Envoyés</button>
       <button type="button" data-admin-tab="members">Membres</button>
       <button type="button" data-admin-tab="bugs">Bugs</button>
@@ -601,6 +569,7 @@
       </form>
     </div>
     <div data-admin-panel="orders" hidden><ul class="inbox-list" id="adminOrdersList"></ul></div>
+    <div data-admin-panel="sites" hidden><ul class="inbox-list" id="adminSitesList"></ul></div>
     <div data-admin-panel="sent" hidden><ul class="inbox-list" id="sentList"></ul></div>
     <div data-admin-panel="members" hidden><ul class="inbox-list" id="membersList"></ul></div>
     <div data-admin-panel="bugs" hidden><ul class="inbox-list" id="bugsList"></ul></div>
@@ -650,37 +619,6 @@
   </div>
 </div>
 
-<div class="modal" id="siteWizardModal" hidden>
-  <div class="modal-box wide wz-box" role="dialog" aria-modal="true" aria-labelledby="wzTitle">
-    <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
-    <h3 id="wzTitle">Créer mon site web</h3>
-    <div class="wz-progress" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1"><div class="wz-bar" id="wzBar"></div></div>
-    <p class="wz-stepname" id="wzStepName" aria-live="polite"></p>
-    <div class="wz-dots" id="wzDots"></div>
-    <form id="wzForm" class="wz-form" novalidate>
-      <div class="wz-scroll" id="wzScroll">
-        <div id="wzBody" class="wz-body"></div>
-        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      </div>
-      <p class="modal-status" id="wzStatus" role="status"></p>
-      <div class="wz-nav">
-        <button type="button" class="ghost-btn" id="wzBack" hidden>← Retour</button>
-        <button type="button" class="primary-btn" id="wzNext">Continuer</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="modal" id="siteTrackModal" hidden>
-  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="siteTrackTitle">
-    <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
-    <h3 id="siteTrackTitle">Mes sites web</h3>
-    <p class="modal-sub">Suivez l'état de vos commandes de sites web, vos devis et vos paiements.</p>
-    <ul class="inbox-list" id="siteTrackList"></ul>
-    <button type="button" class="ghost-btn" data-back-profile>← Retour au profil</button>
-  </div>
-</div>
-
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
 <a id="waBtn" class="wa-float" href="#" target="_blank" rel="noopener noreferrer" aria-label="Contacter le service client sur WhatsApp" hidden>
@@ -690,11 +628,9 @@
 <button class="back-top" id="backTop" aria-label="Retour en haut">↑</button>
 
 <script src="i18n.js"></script>
+<script src="helper.js"></script>
 <script src="script.js"></script>
 <script type="module" src="account.js"></script>
 <script type="module" src="orders.js"></script>
-<script type="module" src="wizard.js"></script>
-<script type="module" src="tracking.js"></script>
-<script type="module" src="assistant.js"></script>
 </body>
 </html>
