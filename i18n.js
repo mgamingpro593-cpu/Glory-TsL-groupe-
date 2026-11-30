@@ -357,6 +357,11 @@
     ["Par le formulaire de contact ou par e-mail à luniaiatslgroupe@gmail.com. Réponse sous 48 heures ouvrées.",
       "Through the contact form or by email at luniaiatslgroupe@gmail.com. We reply within 48 business hours.", null, null],
 
+    ["Activer les notifications", "Enable notifications", "Kobanda notifications", "Washa arifa"],
+    ["Notifications activées ✓", "Notifications enabled ✓", null, "Arifa zimewashwa ✓"],
+    ["Notifications activées", "Notifications enabled", null, null],
+    ["Notifications bloquées", "Notifications blocked", null, null],
+
     // ---- Messages à l'écran
     ["Connexion réussie", "Signed in", null, null],
     ["Bienvenue sur GLORY TSL GROUP.", "Welcome to GLORY TSL GROUP.", "Boyei malamu na GLORY TSL GROUP.", "Karibu GLORY TSL GROUP."],

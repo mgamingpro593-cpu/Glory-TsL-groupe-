@@ -12,17 +12,10 @@ export default async function handler(req, res) {
   try {
     admin = getAdmin();
     db = admin.firestore();
-  } catch (e) {
-    return fail(res, 503, "Le service de génération n'est pas encore configuré (clé Firebase du serveur manquante ou invalide).");
-  }
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return fail(res, 503, "Le service de génération n'est pas encore configuré (clé API de l'IA manquante).");
-  }
-  try {
     const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
     decoded = await admin.auth().verifyIdToken(token);
   } catch (e) {
-    return fail(res, 401, "Connexion requise. Reconnectez-vous puis réessayez.");
+    return fail(res, 401, "Connexion requise.");
   }
 
   const uid = decoded.uid;

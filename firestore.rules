@@ -82,5 +82,13 @@ service cloud.firestore {
     match /quotas/{id} {
       allow read, write: if false;
     }
+
+    // Appareils qui ont activé les notifications push (lus par le serveur uniquement)
+    match /fcmTokens/{token} {
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'ua', 'createdAt']);
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
   }
 }

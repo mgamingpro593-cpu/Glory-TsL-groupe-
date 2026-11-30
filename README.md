@@ -178,3 +178,25 @@ Si un message « service pas encore configuré » s'affiche, c'est qu'une de ces
 ## Adresse nom.glorytsl.app
 `vercel.json` utilise `routes` pour que la règle des sous-domaines passe avant les fichiers du site.
 Elle ne peut être testée qu'une fois `*.glorytsl.app` branché dans Vercel.
+
+## Test du serveur : /api/ping
+Ouvrez `https://glory-tsl-groupe.vercel.app/api/ping`. Vous devez voir un petit texte JSON avec
+`"ok": true`, l'état de `cleFirebaseServeur` et `cleIA`. Si Vercel affiche une page 404, le dossier
+`api/` n'est pas déployé : sur GitHub, « Add file > Create new file », tapez `api/ping.js` dans le nom
+(la barre oblique crée le dossier), collez le contenu, puis faites de même pour les autres fichiers
+`api/_lib.js`, `api/generate.js`, `api/site.js`, `api/notify.js`.
+
+## Notifications des messages de l'administrateur
+- Sans configuration : le membre voit une alerte dans le site quand il est connecté, et une alerte
+  du navigateur si l'onglet est ouvert en arrière-plan et s'il a cliqué sur « Activer les notifications » (profil).
+- Notifications push (même site fermé) : collez la clé Web Push de Firebase dans `push-config.js`
+  (Paramètres du projet > Cloud Messaging > Configuration Web > Générer une paire de clés),
+  republiez `firestore.rules` et déployez `api/notify.js`. Chaque membre doit activer
+  les notifications une fois depuis son profil. Le panneau admin indique à combien d'appareils l'envoi a été fait.
+
+## Sous-domaines nom.glorytsl.app (à ajouter plus tard dans vercel.json)
+Quand le domaine sera branché, remplacez le contenu de `vercel.json` par :
+{ "routes": [
+  { "src": "/(.*)", "has": [{ "type": "host", "value": "(?<sub>[a-z0-9-]+)\\.glorytsl\\.app" }], "dest": "/api/site?slug=$sub" },
+  { "src": "/s/([^/]+)", "dest": "/api/site?slug=$1" },
+  { "handle": "filesystem" } ] }

@@ -156,7 +156,7 @@ form.addEventListener("submit", async e => {
 
     if (!r.ok) {
       const msg = data.error || (r.status === 404
-        ? "Le service de génération n'est pas encore activé sur ce site."
+        ? "Le service de génération n'est pas encore activé sur ce site (dossier api absent du déploiement : ouvrez /api/ping pour vérifier)."
         : "La génération a échoué. Réessayez dans un instant.");
       setStatus(status, msg, "error");
       return;

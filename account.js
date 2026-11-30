@@ -1,6 +1,7 @@
 // GLORY TSL GROUP - Espace membre : messages reçus, signalement de bug, panneau administrateur
 import { getFirebase, openModal, closeModals, setStatus, toast } from "./auth.js";
 import { siteUrl } from "./sites-config.js";
+import { VAPID_KEY } from "./push-config.js";
 
 const $ = id => document.getElementById(id);
 
@@ -107,6 +108,7 @@ function mergeMessages(firstLoad) {
     const fresh = messages.filter(m => !seenIds.has(m.id));
     if (seenIds.size && fresh.length && !firstLoad) {
       toast("Nouveau message de GLORY TSL GROUP", fresh[0].title || "Vous avez reçu un message.");
+      if (!VAPID_KEY) localNotify("GLORY TSL GROUP", fresh[0].title || "Nouveau message");
     }
     messages.forEach(m => seenIds.add(m.id));
   }
@@ -383,7 +385,25 @@ if (sendForm) sendForm.addEventListener("submit", async e => {
     });
     sendForm.reset();
     sendTo.value = "all";
-    setStatus(sendStatus, "Message envoyé.", "success");
+
+    let info = "";
+    try {
+      const { auth } = getFirebase();
+      const idToken = await auth.currentUser.getIdToken();
+      const r = await fetch("/api/notify", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + idToken },
+        body: JSON.stringify({ to, title, text })
+      });
+      let d = {};
+      try { d = await r.json(); } catch (x) { /* ignoré */ }
+      info = r.ok
+        ? " Notification push envoyée à " + d.sent + " appareil(s)." + (d.note ? " " + d.note : "")
+        : " Notification push non envoyée : " + (d.error || (r.status === 404 ? "serveur non déployé (dossier api)." : "erreur serveur."));
+    } catch (x) {
+      info = " Notification push non envoyée (réseau).";
+    }
+    setStatus(sendStatus, "Message enregistré." + info, "success");
     loadSent();
   } catch (err) {
     setStatus(sendStatus, "Envoi impossible. Vérifiez les règles Firestore.", "error");
@@ -436,12 +456,75 @@ async function loadAdminSites() {
 }
 if (adminSitesTab) adminSitesTab.addEventListener("click", loadAdminSites);
 
+
+// ================================================================ NOTIFICATIONS
+const FBURL = "https://www.gstatic.com/firebasejs/11.0.2/";
+const pushBtn = $("pushBtn");
+const pushSupported = "Notification" in window && "serviceWorker" in navigator && location.protocol.startsWith("http");
+
+function updatePushBtn() {
+  if (!pushBtn) return;
+  pushBtn.hidden = !(pushSupported && user);
+  if (!pushSupported) return;
+  const perm = Notification.permission;
+  pushBtn.textContent = perm === "granted" ? "Notifications activées ✓"
+    : perm === "denied" ? "Notifications bloquées" : "Activer les notifications";
+}
+
+async function registerPush() {
+  if (!VAPID_KEY || !user || !pushSupported) return false;
+  try {
+    const { db, fb } = getFirebase();
+    const [appMod, msgMod] = await Promise.all([import(FBURL + "firebase-app.js"), import(FBURL + "firebase-messaging.js")]);
+    if (!(await msgMod.isSupported())) return false;
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    const token = await msgMod.getToken(msgMod.getMessaging(appMod.getApp()), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!token) return false;
+    await fb.setDoc(fb.doc(db, "fcmTokens", token), {
+      uid: user.uid, email: user.email || "", ua: navigator.userAgent.slice(0, 200), createdAt: fb.serverTimestamp()
+    });
+    return true;
+  } catch (e) {
+    console.warn("Notifications push indisponibles", e && e.code);
+    return false;
+  }
+}
+
+async function localNotify(title, body) {
+  if (!pushSupported || Notification.permission !== "granted" || !document.hidden) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    reg.showNotification(title, { body, icon: "https://i.ibb.co/Dg5FfM9X/1795905523378.jpg", data: { url: "./" } });
+  } catch (e) { /* ignoré */ }
+}
+
+if (pushBtn) pushBtn.addEventListener("click", async () => {
+  if (Notification.permission === "denied") {
+    toast("Notifications bloquées", "Autorisez-les dans les réglages de votre navigateur pour ce site.");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm === "granted") {
+    if (VAPID_KEY) {
+      const ok = await registerPush();
+      toast(ok ? "Notifications activées" : "Activation impossible",
+        ok ? "Vous recevrez les messages de GLORY TSL GROUP, même quand le site est fermé." : "Réessayez dans un instant.", ok ? "success" : undefined);
+    } else {
+      toast("Notifications activées", "Vous serez alerté quand le site est ouvert.", "success");
+    }
+  }
+  updatePushBtn();
+});
+
 // ================================================================ ÉTAT DE CONNEXION
 function applyUser(next) {
   const wasUid = user ? user.uid : null;
   user = next;
 
   if (adminBtn) adminBtn.hidden = !(user && user.isAdmin);
+  updatePushBtn();
+  if (user && pushSupported && Notification.permission === "granted") registerPush();
 
   if (!user) { stopInbox(); return; }
   if (inboxUid !== user.uid || wasUid !== user.uid) {

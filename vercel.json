@@ -1,11 +1,5 @@
 {
-  "routes": [
-    {
-      "src": "/(.*)",
-      "has": [{ "type": "host", "value": "(?<sub>[a-z0-9-]+)\\.glorytsl\\.app" }],
-      "dest": "/api/site?slug=$sub"
-    },
-    { "src": "/s/([^/]+)", "dest": "/api/site?slug=$1" },
-    { "handle": "filesystem" }
+  "rewrites": [
+    { "source": "/s/:slug", "destination": "/api/site?slug=:slug" }
   ]
 }
