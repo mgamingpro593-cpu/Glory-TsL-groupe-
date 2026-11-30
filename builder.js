@@ -1,7 +1,7 @@
 // GLORY TSL GROUP - Page « Créer mon site » : demande, génération, aperçu et liste des pages du membre
 import { getFirebase, setStatus, toast, closeModals } from "./auth.js";
 import { SERVICES } from "./services-config.js";
-import { siteUrl, siteHost } from "./sites-config.js";
+import { siteUrl, siteHost, siteDomain, SUBDOMAINS_ENABLED } from "./sites-config.js";
 
 const $ = id => document.getElementById(id);
 const t = s => (window.gloryI18n ? window.gloryI18n.t(s) : s);
@@ -87,7 +87,9 @@ function updateCount() { count.textContent = promptEl.value.length + " / 1200"; 
 
 function updateSlugHint() {
   slugEl.value = slugEl.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
-  slugHint.textContent = "→ " + siteHost(slugEl.value || "mon-projet");
+  const name = slugEl.value || "mon-projet";
+  slugHint.textContent = "→ " + siteDomain(name) +
+    (SUBDOMAINS_ENABLED ? "" : "   (lien provisoire : " + siteHost(name) + ")");
 }
 
 serviceSel.addEventListener("change", refreshService);
@@ -106,6 +108,14 @@ function showResult(slug, html) {
   const url = siteUrl(slug);
   $("bResultUrl").textContent = url;
   $("bResultUrl").href = url;
+  let note = $("bResultNote");
+  if (!note) {
+    note = document.createElement("small");
+    note.id = "bResultNote";
+    note.setAttribute("data-no-i18n", "");
+    $("bResultUrl").parentNode.appendChild(note);
+  }
+  note.textContent = SUBDOMAINS_ENABLED ? "" : "Adresse prévue : " + siteDomain(slug) + " (active dès que le domaine est branché)";
   $("bOpen").href = url;
   $("bCopy").dataset.url = url;
   preview.srcdoc = html;
@@ -185,7 +195,7 @@ function renderSites() {
   sites.forEach(x => {
     const item = el("li", "admin-row");
     item.appendChild(el("strong", "", x.title || x.slug));
-    const link = el("a", "site-link", siteHost(x.slug));
+    const link = el("a", "site-link", SUBDOMAINS_ENABLED ? siteDomain(x.slug) : siteDomain(x.slug) + "  ·  " + siteHost(x.slug));
     link.href = siteUrl(x.slug); link.target = "_blank"; link.rel = "noopener noreferrer";
     link.setAttribute("data-no-i18n", "");
     item.appendChild(link);

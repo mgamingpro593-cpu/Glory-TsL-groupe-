@@ -2363,3 +2363,25 @@ a.ghost-btn, a.mini-btn { display: inline-flex; align-items: center; justify-con
   .help-float { right: 16px; bottom: 140px; }
   .help-panel { right: 16px; bottom: 198px; }
 }
+
+/* =====================================================
+   BARRE DU HAUT : tient sur une seule ligne sur téléphone
+   ===================================================== */
+.nav-actions { flex-shrink: 0; }
+.navbar .logo { min-width: 0; }
+
+@media (max-width: 760px) {
+  .navbar { left: 3%; width: 94%; padding: 8px 10px; min-height: 62px; }
+  .nav-actions { gap: 6px; }
+  .nav-actions .theme-toggle, .nav-actions .menu-btn, .nav-actions .notif-btn {
+    width: 36px; height: 36px; font-size: 15px; border-radius: 9px;
+  }
+  .nav-actions .lang-select { width: 52px; max-width: 52px; height: 36px; padding: 0 2px; text-align: center; text-align-last: center; font-size: 12px; }
+  .logo-img { width: 42px; height: 42px; }
+  .account-btn.logged { width: 42px; height: 42px; }
+  .account-btn.logged .account-avatar { width: 34px; height: 34px; }
+  .account-btn:not(.logged) { height: 36px; padding: 0 9px; }
+}
+@media (max-width: 520px) {
+  .navbar .logo > span:not(.logo-img) { display: none; }
+}

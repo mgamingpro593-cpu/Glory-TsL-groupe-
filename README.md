@@ -164,3 +164,17 @@ Ajoutez dans vos CGP une clause sur les contenus interdits et le retrait des pag
 ## Aide flottante
 `helper.js` : bouton « ? » en bas à droite avec les questions importantes (modifiez le
 tableau `QA`). Le lien WhatsApp s'y ajoute automatiquement quand le numéro est renseigné.
+
+## Si « Le service de génération n'est pas encore activé »
+Cela veut dire que `/api/generate` n'existe pas sur Vercel. Vérifiez :
+1. Le dossier `api/` (3 fichiers : `_lib.js`, `generate.js`, `site.js`), `package.json` et `vercel.json`
+   sont bien à la RACINE du dépôt (à côté de `index.html`), puis redéployez.
+2. Test : ouvrez `https://glory-tsl-groupe.vercel.app/api/site?slug=test`. Si vous voyez
+   « Page introuvable », les fonctions sont actives. Si Vercel affiche une erreur 404, le dossier `api/` n'est pas déployé.
+3. Après avoir ajouté `ANTHROPIC_API_KEY` et `FIREBASE_SERVICE_ACCOUNT`, redéployez (Deployments > Redeploy) :
+   les variables ne s'appliquent qu'aux nouveaux déploiements.
+Si un message « service pas encore configuré » s'affiche, c'est qu'une de ces deux clés manque.
+
+## Adresse nom.glorytsl.app
+`vercel.json` utilise `routes` pour que la règle des sous-domaines passe avant les fichiers du site.
+Elle ne peut être testée qu'une fois `*.glorytsl.app` branché dans Vercel.

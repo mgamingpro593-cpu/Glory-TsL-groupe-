@@ -1,16 +1,20 @@
 // GLORY TSL GROUP - Adresses des pages générées
 //
-// Tant que le domaine n'est pas branché, les pages sont servies sur
+// Adresse voulue : https://nom.glorytsl.app (ex. kinsalon.glorytsl.app).
+// Elle ne fonctionne qu'après avoir acheté le domaine et branché *.glorytsl.app dans
+// Vercel (voir README). En attendant, chaque page reste accessible sur
 //   https://glory-tsl-groupe.vercel.app/s/nom
-// Quand vous aurez acheté le domaine et ajouté le sous-domaine générique *.glorytsl.app
-// dans Vercel (voir README), passez SUBDOMAINS_ENABLED à true : les liens deviennent
-//   https://nom.glorytsl.app
+// Quand le domaine est branché et testé, passez SUBDOMAINS_ENABLED à true.
 export const SITE_DOMAIN = "glorytsl.app";
 export const SUBDOMAINS_ENABLED = false;
 
+// Adresse finale voulue, ex. "kinsalon.glorytsl.app"
+export function siteDomain(slug) { return slug + "." + SITE_DOMAIN; }
+
+// Lien qui fonctionne réellement aujourd'hui
 export function siteUrl(slug) {
-  return SUBDOMAINS_ENABLED ? "https://" + slug + "." + SITE_DOMAIN : location.origin + "/s/" + slug;
+  return SUBDOMAINS_ENABLED ? "https://" + siteDomain(slug) : location.origin + "/s/" + slug;
 }
 export function siteHost(slug) {
-  return SUBDOMAINS_ENABLED ? slug + "." + SITE_DOMAIN : location.host + "/s/" + slug;
+  return SUBDOMAINS_ENABLED ? siteDomain(slug) : location.host + "/s/" + slug;
 }

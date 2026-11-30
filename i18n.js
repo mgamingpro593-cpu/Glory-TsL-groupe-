@@ -503,7 +503,23 @@
       }
       sel.addEventListener("change", function () { setLang(sel.value); });
     });
+    labelSelectors();
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(max-width: 760px)");
+      if (mq.addEventListener) mq.addEventListener("change", labelSelectors);
+    }
     syncSelectors();
+  }
+
+  // Noms complets sur ordinateur, codes courts (FR, EN, LN, SW) sur téléphone
+  function labelSelectors() {
+    var short = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+    document.querySelectorAll(".lang-select").forEach(function (sel) {
+      Array.prototype.forEach.call(sel.options, function (o) {
+        var full = LANGS.filter(function (l) { return l[0] === o.value; })[0];
+        if (full) o.textContent = short ? full[0].toUpperCase() : full[1];
+      });
+    });
   }
 
   window.gloryI18n = {
