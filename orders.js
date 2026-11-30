@@ -41,6 +41,17 @@ function goCreate(serviceId) {
   const url = "creer.html?service=" + encodeURIComponent(serviceId);
   if (user) { location.href = url; return; }
   try { sessionStorage.setItem("glory-after-login", JSON.stringify({ url, at: Date.now() })); } catch (e) { /* ignoré */ }
+
+  // Connexion encore en cours de vérification : on attend avant de demander quoi que ce soit
+  if (!window.gloryAuthReady) {
+    window.addEventListener("glory-auth-ready", () => {
+      if (!window.gloryUser) {
+        toast("Connexion requise", t("Connectez-vous pour créer votre page."));
+        window.dispatchEvent(new CustomEvent("glory-open-auth"));
+      }
+    }, { once: true });
+    return;
+  }
   toast("Connexion requise", t("Connectez-vous pour créer votre page."));
   window.dispatchEvent(new CustomEvent("glory-open-auth"));
 }

@@ -234,11 +234,18 @@ async function loadSites() {
 }
 
 // ---------------------------------------------------------------- connexion
+// Le message « Connectez-vous » n'apparaît qu'une fois la connexion vérifiée
+function updateGate() {
+  gate.hidden = !!user || !window.gloryAuthReady;
+  if (!user && !window.gloryAuthReady) setStatus(status, "Vérification de votre connexion…", "");
+  else if (user && status.textContent === "Vérification de votre connexion…") setStatus(status, "", "");
+}
+window.addEventListener("glory-auth-ready", updateGate);
+
 function applyUser(next) {
   const changed = !user || !next || user.uid !== next.uid;
   user = next;
-  if (user) gate.hidden = true;
-  else setTimeout(() => { if (!user) gate.hidden = false; }, 1200);
+  updateGate();
   Array.from(form.elements).forEach(f => { f.disabled = !user; });
   if (changed) { if (user) loadSites(); else { sites = []; renderSites(); } }
 }

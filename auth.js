@@ -310,12 +310,26 @@ function currentNameFor(user) {
   return (user.displayName || (user.email ? user.email.split("@")[0] : "") || "").trim().slice(0, 60);
 }
 
+// Signale aux autres scripts que l'état de connexion est connu (connecté ou non)
+let authReady = false;
+function setReady() {
+  if (authReady) return;
+  authReady = true;
+  window.gloryAuthReady = true;
+  emit("glory-auth-ready");
+}
+
+function readLocalProfile(user) {
+  try { return JSON.parse(localStorage.getItem("glory-profile-" + user.uid) || "null") || {}; }
+  catch (e) { return {}; }
+}
+
 async function startAuth() {
   renderUi();
-  if (!isConfigured()) return;
+  if (!isConfigured()) { setReady(); return; }
 
   const ok = await loadFirebase();
-  if (!ok) return;
+  if (!ok) { setReady(); return; }
 
   // Retour d'un lien de connexion reçu par e-mail
   if (fb.isSignInWithEmailLink(auth, location.href)) {
@@ -335,11 +349,19 @@ async function startAuth() {
     }
   }
 
-  fb.onAuthStateChanged(auth, async user => {
+  fb.onAuthStateChanged(auth, user => {
     currentUser = user;
-    if (user) await loadProfile(user); else profile = {};
-    renderUi();
+    profile = user ? readLocalProfile(user) : {};
+    renderUi();                       // le membre apparaît connecté tout de suite
     if (user) closeModals();
+    setReady();
+
+    // Le profil en ligne se charge ensuite, sans bloquer l'affichage
+    if (user) {
+      loadProfile(user).then(() => {
+        if (currentUser && currentUser.uid === user.uid) renderUi();
+      });
+    }
   });
 }
 
