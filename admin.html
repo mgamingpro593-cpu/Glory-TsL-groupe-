@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <title>Tableau de bord | GLORY TSL GROUP</title>
+  <link rel="icon" type="image/jpeg" href="https://i.ibb.co/Dg5FfM9X/1795905523378.jpg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+
+<header class="adm-top">
+  <a href="index.html" class="logo">
+    <img src="https://i.ibb.co/Dg5FfM9X/1795905523378.jpg" alt="Logo GLORY TSL GROUP" class="logo-img" onerror="this.onerror=null;this.src='assets/glory-tsl-logo.jpg';">
+    <span>GLORY <b>TSL</b><small>TABLEAU DE BORD</small></span>
+  </a>
+  <div class="adm-top-actions">
+    <span class="adm-user" id="admUser" hidden></span>
+    <a class="mini-btn" href="index.html">← Retour au site</a>
+    <button type="button" class="mini-btn" id="admSignOut" hidden>Se déconnecter</button>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Changer de thème">🌙</button>
+  </div>
+</header>
+
+<main class="adm-main">
+  <!-- Connexion / accès refusé -->
+  <section class="adm-gate" id="admGate">
+    <div class="adm-gate-card">
+      <h1>Espace administrateur</h1>
+      <p id="admGateText">Connectez-vous avec le compte Google administrateur de GLORY TSL GROUP.</p>
+      <button type="button" class="primary-btn" id="admGoogle">Continuer avec Google</button>
+      <p class="modal-status" id="admGateStatus" role="status"></p>
+    </div>
+  </section>
+
+  <!-- Application -->
+  <div id="admApp" hidden>
+    <nav class="adm-tabs" id="admTabs" aria-label="Sections du tableau de bord"></nav>
+    <div id="admPanels"></div>
+  </div>
+</main>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

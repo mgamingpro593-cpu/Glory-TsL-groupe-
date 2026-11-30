@@ -1,6 +1,7 @@
 // GLORY TSL GROUP - Offres, devis, commandes, suivi de commande et bouton WhatsApp
 import { getFirebase, openModal, closeModals, setStatus, toast } from "./auth.js";
 import { SERVICES, WHATSAPP_NUMBER, ORDER_STATUSES, PAYMENT_METHODS } from "./services-config.js";
+import { fetchServices } from "./services-store.js";
 
 const $ = id => document.getElementById(id);
 const t = s => (window.gloryI18n ? window.gloryI18n.t(s) : s);
@@ -108,6 +109,8 @@ const orderStatus = $("orderStatus");
 
 function fillSelects() {
   if (!orderService || !orderPayment) return;
+  orderService.textContent = "";
+  orderPayment.textContent = "";
   SERVICES.forEach(s => {
     const o = el("option", "", s.name);
     o.value = s.id;
@@ -346,4 +349,13 @@ window.addEventListener("glory-auth", e => applyUser(e.detail));
 renderOffers();
 fillSelects();
 updateWhatsapp();
+
+// Offres et tarifs modifiés dans le tableau de bord (collection Firestore « services ») :
+// ils remplacent la configuration du fichier services-config.js dès qu'ils sont disponibles.
+fetchServices().then(list => {
+  if (!list || !list.length) return;
+  SERVICES.splice(0, SERVICES.length, ...list);
+  renderOffers();
+  fillSelects();
+}).catch(() => { /* on garde services-config.js */ });
 if (window.gloryUser) applyUser(window.gloryUser);

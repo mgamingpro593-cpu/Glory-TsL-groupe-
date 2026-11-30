@@ -45,3 +45,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 });
+
+// Glory Assistant sur toutes les pages d'informations légales
+(function () {
+  if (window.__gloryAssistant) return;
+  var s = document.createElement("script");
+  s.src = "assistant.js";
+  s.defer = true;
+  document.head.appendChild(s);
+})();
