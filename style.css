@@ -2385,3 +2385,11 @@ a.ghost-btn, a.mini-btn { display: inline-flex; align-items: center; justify-con
 @media (max-width: 520px) {
   .navbar .logo > span:not(.logo-img) { display: none; }
 }
+
+/* Générateur sans serveur : couleurs, champs, liste admin */
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
+.swatch.on { box-shadow: 0 0 0 3px var(--text); }
+.field[hidden] { display: none !important; }
+.admin-row input[type="url"] { margin-top: 6px; }
+.site-link { display: inline-block; }

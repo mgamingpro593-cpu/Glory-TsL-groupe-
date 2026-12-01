@@ -537,6 +537,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const knownIds = new Set();
 
+  // Annonces publiées depuis le panneau administrateur (affichées dans la cloche)
+  const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let extra = [];
+  let notificationsStarted = false;
+
+  function setExtra(list) {
+    extra = (list || []).map(n => Object.assign({}, n, { title: escapeHtml(n.title), text: escapeHtml(n.text), link: "" }));
+  }
+
+  function mergedList(base) {
+    const ids = new Set(base.map(n => n.id));
+    return base.concat(extra.filter(n => !ids.has(n.id)))
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.ts || 0) - (a.ts || 0));
+  }
+
+  setExtra(window.gloryAnnouncements);
+
+  window.addEventListener("glory-announcements", event => {
+    setExtra(event.detail);
+    notifications = mergedList(notifications.filter(n => !String(n.id).startsWith("a-")));
+    renderNotifications();
+    const fresh = extra.filter(n => !knownIds.has(n.id));
+    extra.forEach(n => knownIds.add(n.id));
+    if (notificationsStarted && fresh.length) announce(fresh[0]);
+  });
+
   function announce(item) {
     const message = buildAlertMessage(item);
     showToast(message.title, message.body);
@@ -549,11 +575,12 @@ document.addEventListener("DOMContentLoaded", () => {
   async function startNotifications() {
     const remote = await fetchUpdates();
     if (remote) {
-      notifications = remote;
+      notifications = mergedList(remote);
       renderNotifications();
     }
 
     notifications.forEach(n => knownIds.add(n.id));
+    notificationsStarted = true;
 
     // À l'arrivée : la plus récente annonce non lue
     const firstUnread = notifications.find(n => !readIds.includes(n.id));
@@ -567,7 +594,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const fresh = latest.filter(n => !knownIds.has(n.id));
       if (!fresh.length) return;
 
-      notifications = latest;
+      notifications = mergedList(latest);
       latest.forEach(n => knownIds.add(n.id));
       renderNotifications();
       announce(fresh[0]);

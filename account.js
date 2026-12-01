@@ -1,9 +1,21 @@
 // GLORY TSL GROUP - Espace membre : messages reçus, signalement de bug, panneau administrateur
 import { getFirebase, openModal, closeModals, setStatus, toast } from "./auth.js";
-import { siteUrl } from "./sites-config.js";
-import { VAPID_KEY } from "./push-config.js";
 
 const $ = id => document.getElementById(id);
+
+const siteUrl = slug => location.origin + "/site.html?s=" + slug;
+
+// Texte avec liens https cliquables (affichage sûr, sans HTML)
+function linkify(parent, text) {
+  String(text || "").split(/(https?:\/\/[^\s]+)/g).forEach(part => {
+    if (/^https?:\/\//.test(part)) {
+      const a = document.createElement("a");
+      a.href = part; a.textContent = part; a.target = "_blank"; a.rel = "noopener noreferrer";
+      parent.appendChild(a);
+    } else if (part) parent.appendChild(document.createTextNode(part));
+  });
+  return parent;
+}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -108,7 +120,7 @@ function mergeMessages(firstLoad) {
     const fresh = messages.filter(m => !seenIds.has(m.id));
     if (seenIds.size && fresh.length && !firstLoad) {
       toast("Nouveau message de GLORY TSL GROUP", fresh[0].title || "Vous avez reçu un message.");
-      if (!VAPID_KEY) localNotify("GLORY TSL GROUP", fresh[0].title || "Nouveau message");
+      localNotify("GLORY TSL GROUP", fresh[0].title || "Nouveau message");
     }
     messages.forEach(m => seenIds.add(m.id));
   }
@@ -136,7 +148,7 @@ function renderInbox() {
   messages.forEach(m => {
     const item = el("li", "inbox-item" + (read.has(m.id) ? "" : " unread"));
     item.appendChild(el("h4", "", m.title || "Message"));
-    item.appendChild(el("p", "", m.text || ""));
+    item.appendChild(linkify(el("p"), m.text || ""));
     item.appendChild(el("time", "", (m.from || "GLORY TSL GROUP") + " · " + formatDate(m.createdAt)));
     inboxList.appendChild(item);
   });
@@ -253,6 +265,9 @@ async function loadMembers() {
 
   // Liste déroulante des destinataires
   sendTo.textContent = "";
+  const pub = el("option", "", "Annonce publique (cloche du site, tous les visiteurs)");
+  pub.value = "public";
+  sendTo.appendChild(pub);
   const all = el("option", "", "Tous les membres (" + members.length + ")");
   all.value = "all";
   sendTo.appendChild(all);
@@ -378,33 +393,23 @@ if (sendForm) sendForm.addEventListener("submit", async e => {
   submit.disabled = true;
 
   try {
-    await fb.addDoc(fb.collection(db, "messages"), {
-      to, toName, title, text,
-      from: "GLORY TSL GROUP",
-      createdAt: fb.serverTimestamp()
-    });
-    sendForm.reset();
-    sendTo.value = "all";
-
-    let info = "";
-    try {
-      const { auth } = getFirebase();
-      const idToken = await auth.currentUser.getIdToken();
-      const r = await fetch("/api/notify", {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: "Bearer " + idToken },
-        body: JSON.stringify({ to, title, text })
+    if (to === "public") {
+      if (text.length > 300) { setStatus(sendStatus, "Une annonce publique est limitée à 300 caractères.", "error"); submit.disabled = false; return; }
+      await fb.addDoc(fb.collection(db, "announcements"), { title, text, link: "", createdAt: fb.serverTimestamp() });
+      sendForm.reset();
+      sendTo.value = "public";
+      setStatus(sendStatus, "Annonce publiée : elle apparaît dans la cloche de tous les visiteurs.", "success");
+    } else {
+      await fb.addDoc(fb.collection(db, "messages"), {
+        to, toName, title, text,
+        from: "GLORY TSL GROUP",
+        createdAt: fb.serverTimestamp()
       });
-      let d = {};
-      try { d = await r.json(); } catch (x) { /* ignoré */ }
-      info = r.ok
-        ? " Notification push envoyée à " + d.sent + " appareil(s)." + (d.note ? " " + d.note : "")
-        : " Notification push non envoyée : " + (d.error || (r.status === 404 ? "serveur non déployé (dossier api)." : "erreur serveur."));
-    } catch (x) {
-      info = " Notification push non envoyée (réseau).";
+      sendForm.reset();
+      sendTo.value = "all";
+      setStatus(sendStatus, "Message envoyé : le membre est alerté dès qu'il ouvre le site.", "success");
+      loadSent();
     }
-    setStatus(sendStatus, "Message enregistré." + info, "success");
-    loadSent();
   } catch (err) {
     setStatus(sendStatus, "Envoi impossible. Vérifiez les règles Firestore.", "error");
   } finally {
@@ -429,14 +434,14 @@ async function loadAdminSites() {
       const item = el("li", "admin-row");
       item.appendChild(el("strong", "", (x.title || x.slug) + " — " + x.slug));
       item.appendChild(el("span", "", x.prompt || ""));
-      item.appendChild(el("small", "", (x.email || "") + " · " + (x.service || "") + " · " + (x.status || "publié") + " · " + formatDate(x.updatedAt)));
+      item.appendChild(el("small", "", (x.email || "") + " · " + (x.service || "") + " · " + (x.status || "publie") + " · " + formatDate(x.updatedAt)));
       const actions = el("div", "admin-actions");
       const open = el("a", "mini-btn", "Ouvrir");
       open.href = siteUrl(x.slug); open.target = "_blank"; open.rel = "noopener noreferrer";
       const toggle = el("button", "mini-btn", x.status === "suspendu" ? "Réactiver" : "Suspendre");
       toggle.type = "button";
       toggle.addEventListener("click", async () => {
-        try { await fb.updateDoc(fb.doc(db, "sites", d.id), { status: x.status === "suspendu" ? "publié" : "suspendu" }); loadAdminSites(); }
+        try { await fb.updateDoc(fb.doc(db, "sites", d.id), { status: x.status === "suspendu" ? "publie" : "suspendu" }); loadAdminSites(); }
         catch (e) { toast("Mise à jour impossible", "Vérifiez les règles Firestore."); }
       });
       const del = el("button", "mini-btn danger", "Supprimer");
@@ -457,47 +462,28 @@ async function loadAdminSites() {
 if (adminSitesTab) adminSitesTab.addEventListener("click", loadAdminSites);
 
 
-// ================================================================ NOTIFICATIONS
-const FBURL = "https://www.gstatic.com/firebasejs/11.0.2/";
+// ================================================================ ALERTES DU NAVIGATEUR
 const pushBtn = $("pushBtn");
-const pushSupported = "Notification" in window && "serviceWorker" in navigator && location.protocol.startsWith("http");
+const alertsSupported = "Notification" in window && "serviceWorker" in navigator && location.protocol.startsWith("http");
 
 function updatePushBtn() {
   if (!pushBtn) return;
-  pushBtn.hidden = !(pushSupported && user);
-  if (!pushSupported) return;
+  pushBtn.hidden = !(alertsSupported && user);
+  if (!alertsSupported) return;
   const perm = Notification.permission;
   pushBtn.textContent = perm === "granted" ? "Notifications activées ✓"
     : perm === "denied" ? "Notifications bloquées" : "Activer les notifications";
 }
 
-async function registerPush() {
-  if (!VAPID_KEY || !user || !pushSupported) return false;
-  try {
-    const { db, fb } = getFirebase();
-    const [appMod, msgMod] = await Promise.all([import(FBURL + "firebase-app.js"), import(FBURL + "firebase-messaging.js")]);
-    if (!(await msgMod.isSupported())) return false;
-    const reg = await navigator.serviceWorker.register("sw.js");
-    await navigator.serviceWorker.ready;
-    const token = await msgMod.getToken(msgMod.getMessaging(appMod.getApp()), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
-    if (!token) return false;
-    await fb.setDoc(fb.doc(db, "fcmTokens", token), {
-      uid: user.uid, email: user.email || "", ua: navigator.userAgent.slice(0, 200), createdAt: fb.serverTimestamp()
-    });
-    return true;
-  } catch (e) {
-    console.warn("Notifications push indisponibles", e && e.code);
-    return false;
-  }
-}
-
+// Alerte du navigateur (quand le site est ouvert en arrière-plan)
 async function localNotify(title, body) {
-  if (!pushSupported || Notification.permission !== "granted" || !document.hidden) return;
+  if (!alertsSupported || Notification.permission !== "granted" || !document.hidden) return;
   try {
     const reg = await navigator.serviceWorker.ready;
     reg.showNotification(title, { body, icon: "https://i.ibb.co/Dg5FfM9X/1795905523378.jpg", data: { url: "./" } });
   } catch (e) { /* ignoré */ }
 }
+window.gloryLocalNotify = localNotify;
 
 if (pushBtn) pushBtn.addEventListener("click", async () => {
   if (Notification.permission === "denied") {
@@ -505,17 +491,33 @@ if (pushBtn) pushBtn.addEventListener("click", async () => {
     return;
   }
   const perm = await Notification.requestPermission();
-  if (perm === "granted") {
-    if (VAPID_KEY) {
-      const ok = await registerPush();
-      toast(ok ? "Notifications activées" : "Activation impossible",
-        ok ? "Vous recevrez les messages de GLORY TSL GROUP, même quand le site est fermé." : "Réessayez dans un instant.", ok ? "success" : undefined);
-    } else {
-      toast("Notifications activées", "Vous serez alerté quand le site est ouvert.", "success");
-    }
-  }
+  if (perm === "granted") toast("Notifications activées", "Vous serez alerté des nouveaux messages et de la livraison de vos commandes.", "success");
   updatePushBtn();
 });
+
+// ================================================================ ANNONCES PUBLIQUES (cloche du site)
+let announceStarted = false;
+function startAnnouncements() {
+  if (announceStarted) return;
+  const { db, fb } = getFirebase();
+  if (!db || !fb.onSnapshot) return;
+  announceStarted = true;
+  fb.onSnapshot(
+    fb.query(fb.collection(db, "announcements"), fb.orderBy("createdAt", "desc"), fb.limit(20)),
+    snap => {
+      const list = snap.docs.map(d => {
+        const x = d.data();
+        const dt = toDate(x.createdAt);
+        return { id: "a-" + d.id, title: x.title || "Annonce", text: x.text || "", date: dt.toISOString().slice(0, 10), ts: dt.getTime(), link: x.link || "" };
+      });
+      window.gloryAnnouncements = list;
+      window.dispatchEvent(new CustomEvent("glory-announcements", { detail: list }));
+    },
+    err => console.warn("Annonces indisponibles", err && err.code)
+  );
+}
+window.addEventListener("glory-auth-ready", startAnnouncements);
+if (window.gloryAuthReady) startAnnouncements();
 
 // ================================================================ ÉTAT DE CONNEXION
 function applyUser(next) {
@@ -524,7 +526,6 @@ function applyUser(next) {
 
   if (adminBtn) adminBtn.hidden = !(user && user.isAdmin);
   updatePushBtn();
-  if (user && pushSupported && Notification.permission === "granted") registerPush();
 
   if (!user) { stopInbox(); return; }
   if (inboxUid !== user.uid || wasUid !== user.uid) {

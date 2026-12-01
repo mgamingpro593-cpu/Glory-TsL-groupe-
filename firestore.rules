@@ -11,7 +11,7 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
 
-    // Fiches membres : chacun lit et modifie la sienne, l'admin lit tout
+    // ---------------- Fiches membres : chacun lit et modifie la sienne, l'admin lit tout
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create, update: if signedIn() && request.auth.uid == uid
@@ -29,7 +29,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Messages de l'administrateur vers un membre (to = uid) ou tous (to = 'all')
+    // ---------------- Messages de l'administrateur vers un membre (to = uid) ou tous (to = 'all')
     match /messages/{id} {
       allow read: if signedIn()
         && (resource.data.to == request.auth.uid || resource.data.to == 'all' || isAdmin());
@@ -40,7 +40,17 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Signalements de bugs : un membre connecté crée, seul l'admin lit et gère
+    // ---------------- Annonces publiques (cloche du site) : lisibles par tous, écrites par l'admin
+    match /announcements/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'text', 'link', 'createdAt'])
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.text.size() <= 300;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------------- Signalements de bugs
     match /bugReports/{id} {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
@@ -52,7 +62,7 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Commandes et demandes de devis : le client crée et lit les siennes, l'admin gère
+    // ---------------- Commandes et demandes de devis
     match /orders/{id} {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
@@ -69,26 +79,43 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Pages générées : écrites uniquement par le serveur (api/generate.js)
+    // ---------------- Pages créées par les membres (site.html?s=nom)
+    function validSite(d) {
+      return d.keys().hasOnly([
+          'uid', 'email', 'slug', 'service', 'kind', 'title', 'tagline', 'about', 'theme', 'lang',
+          'whatsapp', 'phone', 'mail', 'address', 'items', 'faq', 'lines', 'status', 'createdAt', 'updatedAt'])
+        && d.kind in ['site', 'affiche', 'campagne', 'cv', 'guide']
+        && d.theme in ['violet', 'bleu', 'vert', 'orange', 'rose', 'noir']
+        && d.lang in ['fr', 'en', 'ln', 'sw']
+        && d.title.size() >= 2 && d.title.size() <= 80
+        && d.tagline.size() <= 120
+        && d.about.size() <= 800
+        && d.whatsapp.size() <= 20 && d.phone.size() <= 20
+        && d.mail.size() <= 80 && d.address.size() <= 120
+        && d.items.size() <= 8 && d.faq.size() <= 6 && d.lines.size() <= 10;
+    }
+
     match /sites/{slug} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
-      allow create: if false;
-    }
-
-    // Quotas journaliers : serveur uniquement
-    match /quotas/{id} {
-      allow read, write: if false;
-    }
-
-    // Appareils qui ont activé les notifications push (lus par le serveur uniquement)
-    match /fcmTokens/{token} {
-      allow create, update: if signedIn()
+      // Lecture d'une page par son adresse : publique tant qu'elle est publiée
+      allow get: if resource.data.status == 'publie'
+        || (signedIn() && (resource.data.uid == request.auth.uid || isAdmin()));
+      allow list: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'ua', 'createdAt']);
-      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+        && slug.matches('^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$')
+        && !(slug in ['www', 'api', 'admin', 'app', 'mail', 'glory', 'glorytsl', 'tsl', 'support', 'aide', 'login',
+                      'paiement', 'payment', 'google', 'facebook', 'instagram', 'whatsapp', 'paypal', 'mpesa',
+                      'vodacom', 'orange', 'airtel', 'rawbank', 'bank', 'banque', 'gouv', 'gouvernement', 'police'])
+        && request.resource.data.status == 'publie'
+        && validSite(request.resource.data);
+      allow update: if signedIn() && (
+        (resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validSite(request.resource.data))
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
   }
 }
