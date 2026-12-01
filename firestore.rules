@@ -83,8 +83,8 @@ service cloud.firestore {
     function validSite(d) {
       return d.keys().hasOnly([
           'uid', 'email', 'slug', 'service', 'kind', 'title', 'tagline', 'about', 'theme', 'lang',
-          'whatsapp', 'phone', 'mail', 'address', 'items', 'faq', 'lines', 'status', 'createdAt', 'updatedAt'])
-        && d.kind in ['site', 'affiche', 'campagne', 'cv', 'guide']
+          'whatsapp', 'phone', 'mail', 'address', 'items', 'steps', 'faq', 'lines', 'status', 'createdAt', 'updatedAt'])
+        && d.kind in ['glory', 'site', 'affiche', 'campagne', 'cv', 'guide']
         && d.theme in ['violet', 'bleu', 'vert', 'orange', 'rose', 'noir']
         && d.lang in ['fr', 'en', 'ln', 'sw']
         && d.title.size() >= 2 && d.title.size() <= 80
@@ -92,7 +92,7 @@ service cloud.firestore {
         && d.about.size() <= 800
         && d.whatsapp.size() <= 20 && d.phone.size() <= 20
         && d.mail.size() <= 80 && d.address.size() <= 120
-        && d.items.size() <= 8 && d.faq.size() <= 6 && d.lines.size() <= 10;
+        && d.items.size() <= 8 && d.steps.size() <= 6 && d.faq.size() <= 6 && d.lines.size() <= 10;
     }
 
     match /sites/{slug} {

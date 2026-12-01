@@ -21,10 +21,15 @@ const siteDomain = slug => slug + "." + SITE_DOMAIN;
 // Type de page, intitulés et exemple pour chaque service
 const KINDS = {
   "sites-web": {
-    kind: "site", title: "Nom de votre activité", tagline: "Slogan", about: "Présentez votre activité (texte principal de la page)",
+    kind: "glory", title: "Nom de votre activité (ex. Boost Gamers)", tagline: "Slogan court (affiché dans l'accueil)", about: "Présentez votre activité (texte principal de la page)",
     items: "Vos services ou produits : une ligne chacun, « Titre — description »",
-    lines: "Points forts ou horaires : une ligne chacun",
-    example: { title: "Salon Kin Beauté", tagline: "Coiffure et soins à Kinshasa", about: "Salon de coiffure pour femmes et hommes. Accueil chaleureux, produits de qualité et rendez-vous possible par WhatsApp.", items: "Coiffure femme — tresses, brushing, coloration\nCoiffure homme — coupe et soins\nSoins du visage — nettoyage et hydratation", lines: "Ouvert du lundi au samedi\nRendez-vous par WhatsApp", slug: "kinsalon" }
+    steps: "Votre méthode en étapes : une ligne chacune, « Titre — description »",
+    faq: "Questions fréquentes : une par ligne, « Question ? Réponse »",
+    lines: "Vos valeurs ou points forts (3 conseillés) : une ligne chacun",
+    examples: [
+      { title: "Boost Gamers", tagline: "Progressez dans vos jeux préférés", about: "Boost Gamers accompagne les joueurs de Kinshasa qui veulent progresser : coaching personnalisé, entraînement en équipe et conseils pour améliorer son niveau.", items: "Coaching personnalisé — séances individuelles avec un joueur expérimenté\nEntraînement en équipe — sessions de groupe pour apprendre la stratégie\nAnalyse de parties — conseils après chaque match", steps: "Vous nous contactez — vous nous dites votre jeu et votre objectif\nNous planifions — choix du créneau et du format\nSéance — coaching en direct\nSuivi — conseils pour continuer à progresser", faq: "Quels jeux couvrez-vous ? Les jeux populaires, dites-nous le vôtre.\nComment réserver ? Par WhatsApp.", lines: "Pédagogie\nRespect des règles des jeux\nHoraires flexibles", slug: "boostgamers" },
+      { title: "Salon Kin Beauté", tagline: "Coiffure et soins à Kinshasa", about: "Salon de coiffure pour femmes et hommes. Accueil chaleureux, produits de qualité et rendez-vous possible par WhatsApp.", items: "Coiffure femme — tresses, brushing, coloration\nCoiffure homme — coupe et soins\nSoins du visage — nettoyage et hydratation", steps: "Rendez-vous — par WhatsApp\nAccueil — conseil sur votre coiffure\nRéalisation — soin et coiffure\nSuivi — conseils d'entretien", lines: "Accueil chaleureux\nProduits de qualité\nRendez-vous facile", slug: "kinsalon" }
+    ]
   },
   "creation-graphique": {
     kind: "affiche", title: "Titre de l'affiche", tagline: "Sous-titre", about: "Court texte (facultatif)",
@@ -39,10 +44,11 @@ const KINDS = {
     example: { title: "Cosmétiques Naturels", tagline: "Prenez soin de votre peau au naturel", about: "Boutique de soins pour la peau fabriqués à partir d'ingrédients naturels. Livraison à Kinshasa.", items: "Ingrédients naturels — formules simples\nLivraison — à Kinshasa et environs", lines: "Conseil peau de la semaine\nAvant / après client (avec accord)", slug: "cosmetiques-nat" }
   },
   "services-informatiques": {
-    kind: "site", title: "Nom de votre service", tagline: "Slogan", about: "Présentez votre service d'assistance informatique",
+    kind: "glory", title: "Nom de votre service", tagline: "Slogan court", about: "Présentez votre service d'assistance informatique",
     items: "Vos services : une ligne chacun, « Titre — description »",
+    steps: "Étapes d'intervention : une ligne chacune, « Titre — description »",
     faq: "Questions fréquentes : une par ligne, « Question ? Réponse »",
-    lines: "Points forts ou zones d'intervention : une ligne chacun",
+    lines: "Points forts ou zones d'intervention (3 conseillés) : une ligne chacun",
     example: { title: "Dépannage Info Kin", tagline: "Ordinateurs, Wi-Fi et smartphones", about: "Assistance technique à domicile et à distance pour particuliers et petites entreprises.", items: "Dépannage PC — lenteurs, virus, installation\nRéseau Wi-Fi — configuration et sécurisation", faq: "Intervenez-vous à domicile ? Oui, sur rendez-vous.\nLes tarifs sont-ils fixes ? Un devis est donné avant toute intervention.", lines: "Kinshasa\nSur rendez-vous", slug: "depannage-kin" }
   },
   "documents-pro": {
@@ -112,17 +118,19 @@ function refreshService() {
   $("bTitleLabel").textContent = c.title;
   $("bTaglineLabel").textContent = c.tagline;
   $("bAboutLabel").textContent = c.about;
-  [["bItems", c.items], ["bFaq", c.faq], ["bLines", c.lines]].forEach(([id, label]) => {
+  [["bItems", c.items], ["bSteps", c.steps], ["bFaq", c.faq], ["bLines", c.lines]].forEach(([id, label]) => {
     $(id + "Box").hidden = !label;
     if (label) $(id + "Label").textContent = label;
   });
   const box = $("bExamples");
   box.textContent = "";
-  const chip = el("button", "chip", c.example.title + " — " + c.example.tagline);
-  chip.type = "button";
-  chip.setAttribute("data-no-i18n", "");
-  chip.addEventListener("click", () => fillForm(Object.assign({ title: "", tagline: "", about: "", items: "", faq: "", lines: "", slug: "" }, c.example)));
-  box.appendChild(chip);
+  (c.examples || [c.example]).forEach(ex => {
+    const chip = el("button", "chip", ex.title + " — " + ex.tagline);
+    chip.type = "button";
+    chip.setAttribute("data-no-i18n", "");
+    chip.addEventListener("click", () => fillForm(Object.assign({ title: "", tagline: "", about: "", items: "", steps: "", faq: "", lines: "", slug: "" }, ex)));
+    box.appendChild(chip);
+  });
 }
 
 function fillForm(v) {
@@ -130,6 +138,7 @@ function fillForm(v) {
   $("bTagline").value = v.tagline || "";
   promptEl.value = v.about || "";
   $("bItems").value = v.items || "";
+  $("bSteps").value = v.steps || "";
   $("bFaq").value = v.faq || "";
   $("bLines").value = v.lines || "";
   if (v.slug) slugEl.value = v.slug;
@@ -239,6 +248,7 @@ form.addEventListener("submit", async e => {
       theme, lang: langSel.value, whatsapp, phone, mail,
       address: $("bAddress").value.trim().slice(0, 120),
       items: c.items ? parseItems("bItems") : [],
+      steps: c.steps ? parseItems("bSteps").slice(0, 6) : [],
       faq: c.faq ? parseFaq("bFaq") : [],
       lines: c.lines ? lines("bLines").slice(0, 10).map(x => x.slice(0, 100)) : [],
       status: existing ? existing.status : "publie",
@@ -292,7 +302,7 @@ function renderSites() {
     edit.addEventListener("click", () => {
       serviceSel.value = x.service || SERVICES[0].id;
       refreshService();
-      fillForm({ title: x.title, tagline: x.tagline, about: x.about, items: itemsText(x.items), faq: faqText(x.faq), lines: (x.lines || []).join("\n"), slug: x.slug });
+      fillForm({ title: x.title, tagline: x.tagline, about: x.about, items: itemsText(x.items), steps: itemsText(x.steps), faq: faqText(x.faq), lines: (x.lines || []).join("\n"), slug: x.slug });
       $("bWhatsapp").value = x.whatsapp || ""; $("bPhone").value = x.phone || "";
       $("bMail").value = x.mail || ""; $("bAddress").value = x.address || "";
       langSel.value = x.lang || "fr";
